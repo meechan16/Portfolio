@@ -1,0 +1,4 @@
+# Netlify: serve the repo root as-is, with no build step
+[build]
+  publish = "."
+  command = ""

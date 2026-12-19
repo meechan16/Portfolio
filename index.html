@@ -1,17 +1,283 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Ansh Varma</title>
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-    <link rel="manifest" href="/site.webmanifest">
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ansh Varma</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%23ff4b14%22/%3E%3C/svg%3E">
+<meta name="description" content="Ansh Varma is a backend engineer studying Computer Science and Applied Mathematics at IIIT-Delhi.">
+<style>
+@font-face{font-family:Grotesk;src:url(grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:VGA;src:url(vt323.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e10);--ink:light-dark(#111113,#f4f4f5);--soft:light-dark(#5c5c61,#a8a8ad);--line:light-dark(#dcdcdf,#36363b);--hot:#ff4b14;--deep:#0e0e10}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Grotesk,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-weight:600;line-height:1;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(40px,7vw,96px)}
+p{max-width:60ch;text-wrap:pretty}p+p{margin-top:16px}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}a:hover{text-decoration-thickness:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.band{padding-inline:max(4vw,20px)}.in{max-width:1320px;margin-inline:auto}
+.stack{font-size:15px;opacity:.72}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;height:100svh;min-height:680px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
+#net{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);background:var(--bg);cursor:crosshair;touch-action:pan-y;user-select:none}
+.hero>:not(canvas){position:relative;pointer-events:none}.hero a,.hero button{pointer-events:auto}
+nav{display:flex;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
+nav b{font-weight:600}nav div{display:flex;gap:0 24px}
+h1{font-size:clamp(42px,min(8.2vw,13svh),124px);line-height:.94;letter-spacing:-.045em;max-width:13ch;margin-top:clamp(12px,3svh,36px)}
+.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;margin-top:clamp(14px,2.4svh,26px);max-width:46ch}
+.foot{margin-top:auto;padding-block:16px 20px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between}
+.foot dl{display:flex;flex-wrap:wrap;gap:4px 36px;margin:0}
+.foot dl div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:8px}
+.foot dt{font-size:15px}.foot dd{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.foot span{display:flex;gap:10px}
+.foot button{min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:99px;background:var(--bg);font-weight:600}
+.foot #cut{background:var(--ink);color:var(--bg)}.foot button:active{transform:scale(.96)}
+@media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.foot dl{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:0 16px}.foot dd{font-size:20px}}
+</style>
+<main id="top">
+<header class="hero band">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <nav aria-label="Main"><a href="#top"><b>Ansh Varma</b></a><div><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="https://github.com/meechan16">GitHub</a></div></nav>
+  <h1>I build backends that stay correct when things fail.</h1>
+  <p class="lead">Those are payments crossing the wires. Slash a few and see if you can get someone charged twice.</p>
+  <div class="foot">
+    <dl><div><dt>charged</dt><dd id="nC">0</dd></div><div><dt>retries</dt><dd id="nR">0</dd></div><div><dt>duplicates ignored</dt><dd id="nD">0</dd></div><div><dt>charged twice</dt><dd id="nX">0</dd></div></dl>
+    <span><button id="cut" type="button">Cut every wire</button><button id="pause" type="button">Pause</button></span>
+  </div>
+</header>
+
+<style>
+.about{padding-block:clamp(64px,10vw,150px)}
+.about p{font-size:clamp(25px,3.6vw,50px);line-height:1.18;letter-spacing:-.025em;font-weight:500;max-width:27ch}
+.about p+p{margin-top:.7em}
+.ops{background:var(--deep);color:#fff;overflow:hidden;padding-block:clamp(64px,9vw,130px)}
+.ops .g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:40px clamp(32px,5vw,80px);align-items:center}
+.ops h2{margin-bottom:28px}
+.ops img{display:block;width:max(100%,72vw);max-width:1300px;height:auto;border-radius:12px}
+.pay{padding-block:clamp(64px,9vw,130px)}
+.half{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(32px,5vw,80px)}
+.half h2{font-size:clamp(38px,5.4vw,76px)}
+fieldset{border:0;margin:clamp(40px,6vw,80px) 0 0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+legend{float:left;padding:0;font-weight:600}
+.pick{display:flex}.pick label{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;font-size:16px}
+.pick label:has(:checked){color:var(--bg);background:var(--ink)}.pick label:has(:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.track{position:relative;height:100px;margin:24px 18px 0}
+.track::before{content:"";position:absolute;inset:40px 0 auto;height:3px;background:var(--line)}
+.run{position:absolute;top:40px;left:0;height:3px;width:0;background:var(--ink)}
+.dot{position:absolute;top:41px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--bg);border:3px solid var(--line)}
+.dot.bad{border-color:var(--hot)}.dot.dead{border-color:var(--hot);background:var(--hot)}
+.dot.ok{width:36px;height:36px;margin:-18px 0 0 -18px;border:0;background:var(--ink);transition:width .25s,height .25s,margin .25s}
+.gap{position:absolute;top:66px;transform:translateX(-50%);font-size:14px;color:var(--soft);white-space:nowrap}
+.say{min-height:92px}.say strong{display:block;font-size:26px;letter-spacing:-.02em;font-weight:600}
+.note{margin-top:20px;font-size:14px;color:var(--soft)}
+@media(max-width:820px){.ops .g,.half{grid-template-columns:minmax(0,1fr)}.ops img{width:150vw;max-width:none}}
+@media(max-width:640px){.gap:first-of-type{display:none}.say{min-height:146px}}
+</style>
+<section class="band about"><div class="in">
+  <p>I'm Ansh, a backend engineer studying Computer Science and Applied Mathematics at IIIT-Delhi.</p>
+  <p>In summer 2026 I interned at Salesforce. In January 2027 I join Jio.</p>
+</div></section>
+
+<section class="band ops" id="projects"><div class="in g">
+  <div><h2>OpsDesk</h2>
+    <p>A command center for travel support teams. It ranks tickets by how close the traveller is to check-in, links repeat issues on the same booking, and shows why each ticket went to the agent it did.</p>
+    <p>AI agents classify tickets and draft supplier messages. A person approves anything that goes out, and plain rules take over if no model is available.</p>
+    <p>My team was a finalist at the TBO Voyage Hackathon with it. Demo data shown.</p>
+    <p class="stack">Django, PostgreSQL, Redis, Celery, React, TypeScript, Docker</p></div>
+  <img src="opsdesk.webp" width="1800" height="1125" alt="OpsDesk ticket page showing a hotel booking issue, its check-in countdown, activity timeline, related tickets and the reasons an agent was assigned.">
+</div></section>
+
+<section class="band pay"><div class="in">
+  <div class="half"><h2>Payment orchestration</h2>
+  <div><p>The real project behind the wires above. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">PostgreSQL, Redis, Docker</p></div></div>
+  <fieldset><legend>Fail one payment</legend><div class="pick" id="pick"></div><span>times</span></fieldset>
+  <div class="track" id="track" aria-hidden="true"></div>
+  <div class="say" aria-live="polite"><strong id="head">Charged once</strong><p id="body">Attempt 4 got through after 1.4 seconds of waiting. Every retry carried the same idempotency key, so it counts as one payment.</p></div>
+  <p class="note">Both demos are simplified models running in your browser. Timings are illustrative.</p>
+</div></section>
+
+<style>
+.os{background:#000;color:#fff;padding-block:clamp(64px,9vw,130px)}
+.os>.in>h2{margin-bottom:clamp(32px,5vw,56px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#3d3d46;border:1px solid #3d3d46}
+.grid article{background:#000;padding:clamp(22px,2.6vw,36px);display:flex;flex-direction:column}
+.grid h3{font-size:clamp(22px,2vw,28px);line-height:1.15;letter-spacing:-.02em;margin-bottom:14px}
+.grid h3 a{text-decoration:none}.grid h3 a:hover{color:var(--hot)}
+.grid .stack{margin-top:auto;padding-top:18px}
+.grid .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(32px,5vw,72px);align-items:center}
+.grid .wide h3{font-size:clamp(30px,3.4vw,46px)}
+#term{font:24px/1.15 VGA,ui-monospace,monospace;border:1px solid #3d3d46;padding:18px 20px;height:340px;overflow-y:auto;cursor:text;overflow-wrap:anywhere}
+#out{white-space:pre-wrap}#term form{display:flex;gap:.45em}
+#cmd{flex:1;background:none;border:0;padding:0;color:inherit;font:inherit;outline:0;caret-color:#fff}
+#term:focus-within{border-color:#fff}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid,.grid .wide{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="os band"><div class="in">
+  <h2>More projects</h2>
+  <div class="grid">
+    <article class="wide"><div><h3><a href="https://github.com/meechan16/SimpleBootloader">Meechan OS</a></h3><p>A small 32-bit operating system I wrote from scratch, with its own text-mode shell and a keyboard driver that reads straight from the hardware port.</p><p>This is a browser recreation of its shell. Try <b>help</b>.</p><p class="stack">C, x86 Assembly</p></div>
+    <div id="term"><div id="out">Welcome to meechan++ kernel shell!
+</div><form id="line" autocomplete="off"><label for="cmd">meechan++&gt;</label><input id="cmd" maxlength="127" spellcheck="false" autocapitalize="off" enterkeyhint="go"></form></div></article>
+    <article><h3><a href="https://github.com/meechan16/pawsh">pawsh</a></h3><p>A Unix shell with file redirection and background jobs. It logs every command with its process ID and run time in shared memory.</p><p class="stack">C, POSIX</p></article><article><h3><a href="https://github.com/meechan16/Custom-OS-Module">ELF loader and thread library</a></h3><p>Operating systems coursework with a classmate: a loader that runs ELF programs by mapping each page only when it is first touched, and a parallel-for library on pthreads.</p><p class="stack">C, C++, Linux</p></article><article><h3><a href="https://github.com/meechan16/TheNudge">The Nudge</a></h3><p>Turns plain sentences like “call with Ansh next Friday at 11am” into Google Calendar events, through Google sign-in and the Calendar API.</p><p class="stack">Python, React, TypeScript</p></article><article><h3><a href="https://github.com/meechan16/Grade_Predictor">Grade Predictor</a></h3><p>Estimates a student’s SGPA and CGPA during the semester from the marks so far, with separate views for students, instructors and admins.</p><p class="stack">Python, Flask, MySQL, React</p></article><article><h3><a href="https://github.com/meechan16/CUDA-at-Scale">CUDA image pipeline</a></h3><p>Runs batches of images through blur, edge detection and contrast steps on the GPU, with my own CUDA kernel for histogram equalization.</p><p class="stack">CUDA, C++, NVIDIA NPP</p></article><article><h3><a href="https://github.com/meechan16/Collatz-Sequence-Visualization">Collatz visualizer</a></h3><p>Type a number and watch its 3x+1 sequence plotted step by step as it falls to 1.</p><p class="stack">Python, Matplotlib</p></article>
+  </div>
+</div></section>
+
+<style>
+.exp{padding-block:clamp(64px,9vw,130px)}
+.jobs{margin-top:clamp(32px,5vw,72px)}
+.jobs li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px clamp(32px,5vw,80px);padding-block:clamp(26px,3vw,44px);border-top:2px solid var(--ink)}
+.jobs h3{font-size:clamp(32px,4.8vw,68px);margin-bottom:12px}
+.jobs span{display:block;color:var(--soft)}
+.jobs .next{background:var(--ink);color:var(--bg);border-color:var(--ink);margin-inline:calc(-1*max(4vw,20px));padding-inline:max(4vw,20px)}.jobs .next span{color:inherit}
+.jobs .next+li{border-color:transparent}
+.won{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:40px;margin-top:clamp(32px,5vw,64px)}
+.won b{display:block;font-size:clamp(34px,4vw,56px);font-weight:600;letter-spacing:-.035em;line-height:1.05;margin-bottom:8px}
+@media(max-width:820px){.jobs li{grid-template-columns:minmax(0,1fr)}}
+footer{background:#000;color:#fff;border-top:1px solid var(--line);padding-block:clamp(56px,8vw,110px) 24px}
+footer .ask{font-size:clamp(24px,3vw,40px);line-height:1.2;letter-spacing:-.02em;font-weight:500;max-width:24ch}
+.links{margin-top:32px;max-width:560px;border-top:1px solid #3d3d46}
+.links a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-block:14px;border-bottom:1px solid #3d3d46;text-decoration:none}
+.links b{font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.3;transition:color .15s}
+.links span{color:#a8a8ad;font-size:16px}
+.links a:hover b,.links a:focus-visible b{color:var(--hot)}
+footer :focus-visible{outline-color:#fff}
+@media(max-width:640px){.links a{flex-direction:column}}
+.end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;margin-top:clamp(32px,5vw,56px);font-size:15px;color:#a8a8ad}
+.end a{display:inline-flex;align-items:center;min-height:44px;color:#fff}
+</style>
+<section class="band exp" id="experience"><div class="in">
+  <h2>Experience</h2>
+  <ol class="jobs">
+    <li class="next"><div><h3>Jio</h3><span>GET intern</span><span>Starting Jan 2027</span></div><div><p>Joining as a Graduate Engineer Trainee intern in Navi Mumbai for six months.</p></div></li>
+    <li><div><h3>Salesforce</h3><span>AMTS intern</span><span>May to Jul 2026</span></div><div><p>Built the Is Blank and Is Not Blank visibility rules for Lightning App Builder, its most requested visibility feature, with 8,280 points on Idea Exchange.</p><p>I took it from UI to persistence, metadata and formula generation. It shipped behind a feature flag with 80%+ test coverage and no production regressions.</p></div></li>
+    <li><div><h3>Ninefold</h3><span>Backend engineer, contract</span><span>Aug 2025 to now</span></div><div><p>Designed and delivered 6+ production backends for business clients, covering REST APIs, authentication and databases, at 99.9% uptime.</p></div></li>
+    <li><div><h3>The Ahuja Lab</h3><span>Undergraduate researcher</span><span>May 2025 to Apr 2026</span></div><div><p>Designed a dynamic programming approach to finding paths in large knowledge graphs, and compared it with DFS, BFS and k-shortest-path algorithms.</p></div></li>
+    <li><div><h3>InfraQR</h3><span>SDE intern</span><span>Jan to Aug 2025</span></div><div><p>Owned the backend of a QR-based lab management system used by over 100 researchers: APIs, role-based access, analytics and deployment. Inventory tracking errors fell by 40%.</p></div></li>
+    <li><div><h3>IndiGo</h3><span>Data analyst</span><span>Jun to Jul 2024</span></div><div><p>Analyzed over 8,000 in-flight entertainment sessions in Python. The findings led to a 15% rise in viewer engagement.</p></div></li>
+    <li><div><h3>G4S IT Services</h3><span>Summer intern</span><span>Jun 2022</span></div><div><p>Designed relational databases, wrote more than 30 stored procedures and made SQL queries about 20% faster.</p></div></li>
+  </ol>
+  <h2 style="margin-top:clamp(64px,9vw,130px)">Awards</h2>
+  <ul class="won">
+    <li><b>Top 50 of 83,000</b>Amazon ML Challenge</li>
+    <li><b>Winner</b>Samsaya, IIT Mandi</li>
+    <li><b>Runner-up</b>EPOCH 6 hackathon, IIIT-Delhi</li>
+    <li><b>AIR 642</b>KVPY Scholar</li>
+    <li><b>GATE</b>Qualified in Data Science and AI, and in Computer Science</li>
+  </ul>
+</div></section>
+</main>
+
+<footer class="band"><div class="in">
+  <p class="ask">Want to talk about backends, payments or a role? Message me.</p>
+  <ul class="links">
+    <li><a href="https://linkedin.com/in/anshvarma16"><b>LinkedIn</b><span>linkedin.com/in/anshvarma16</span></a></li>
+    <li><a href="https://github.com/meechan16"><b>GitHub</b><span>github.com/meechan16</span></a></li>
+  </ul>
+  <div class="end"><span>Ansh Varma, New Delhi</span><a href="#top">Back to top</a></div>
+</div></footer>
+
+<script>
+{ // Payment network. Each wire carries a payment out and its receipt back; cuts lose either one.
+const $=i=>document.getElementById(i),cv=$('net'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N=64,seen=new Map(),n={C:0,R:0,D:0,X:0},HOT='#ff4b14';let INK='#111113',BG='#fff';
+let W=0,H=0,x0=0,x1=0,wires=[],pays=[],sparks=[],key=0,on=true,vis=true,last=0,ptr=null,raf=0;
+const mk=i=>({y:0,d:new Float32Array(N),v:new Float32Array(N),cut:0,heal:0,open:0,ov:0,flash:0,next:.2+i*.35});
+const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
+  const top=document.querySelector('.lead').getBoundingClientRect().bottom-r.top+34,bot=document.querySelector('.foot').getBoundingClientRect().top-r.top-22;
+  const k=Math.max(3,Math.min(7,Math.floor((bot-top)/34)+1));x0=Math.max(W*.04,20)+8;x1=W-x0;
+  while(wires.length<k)wires.push(mk(wires.length));wires.length=k;pays=pays.filter(p=>p.w<k);
+  wires.forEach((w,i)=>w.y=top+(bot-top)*(k>1?i/(k-1):.5))};
+const X=u=>x0+(x1-x0)*u;
+const Y=(w,u)=>{const f=u*(N-1),i=Math.min(N-2,f|0),a=w.d[i]+(w.d[i+1]-w.d[i])*(f-i);let s=0;
+  if(w.cut){const L=u<w.cut?u/w.cut:(1-u)/(1-w.cut);s=w.open*30*L*L*L}return w.y+a+s};
+const pluck=(w,u,a)=>{const c=u*(N-1);for(let i=1;i<N-1;i++)w.v[i]+=a*Math.exp(-((i-c)**2)/5)};
+const cut=(w,u)=>{if(w.cut)return;w.cut=Math.max(.08,Math.min(.92,u));w.heal=2.6;w.ov=5;pluck(w,w.cut,260);burst(X(w.cut),w.y,10,INK)};
+const burst=(x,y,k,c)=>{for(let i=0;i<k;i++){const a=Math.random()*6.28,s=40+Math.random()*150;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}};
+const lose=(p,w)=>{burst(X(w.cut),Y(w,w.cut),7,HOT);p.s='wait';p.full=p.t=.5*2**Math.min(p.a,3);p.a++};
+const step=t=>{
+  wires.forEach((w,i)=>{
+    for(let r=0;r<4;r++){const h=t/4;for(let j=1;j<N-1;j++)w.v[j]+=((w.d[j-1]+w.d[j+1]-2*w.d[j])*9000-w.d[j]*60-w.v[j]*2.6)*h;for(let j=1;j<N-1;j++)w.d[j]+=w.v[j]*h}
+    if(w.cut){w.heal-=t;const go=w.heal>0?1:0;w.ov+=((go-w.open)*150-w.ov*9)*t;w.open+=w.ov*t;if(!go&&w.open<.03){pluck(w,w.cut,-160);w.cut=w.open=w.ov=0}}
+    w.flash=Math.max(0,w.flash-t*3);
+    if((w.next-=t)<0){w.next=1.1+Math.random()*1.5;pays.push({w:i,k:++key,u:0,s:'out',a:0,t:0,v:.2+Math.random()*.08})}
+  });
+  for(const p of pays){const w=wires[p.w];
+    if(p.s==='wait'){if((p.t-=t)<0){p.s='out';p.u=0;n.R++}continue}
+    const was=p.u;p.u+=(p.s==='out'?1:-1.5)*p.v*t;
+    if(w.cut&&(was-w.cut)*(p.u-w.cut)<=0){lose(p,w);continue}
+    if(p.s==='out'&&p.u>=1){const c=seen.get(p.k)||0;if(c){n.D++}else{seen.set(p.k,c+1);n.C++;if(c+1>1)n.X++;w.flash=1;pluck(w,.95,50)}p.u=1;p.s='back'}
+    else if(p.s==='back'&&p.u<=0){p.s='done';seen.delete(p.k)}
+  }
+  pays=pays.filter(p=>p.s!=='done');
+  for(const s of sparks){s.t-=t;s.x+=s.vx*t;s.y+=s.vy*t;s.vy+=240*t}sparks=sparks.filter(s=>s.t>0)};
+const seg=(w,a,b)=>{g.beginPath();const k=Math.max(2,Math.ceil((b-a)*90));for(let i=0;i<=k;i++){const u=a+(b-a)*i/k;g.lineTo(X(u),Y(w,u))}g.stroke()};
+const disc=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
+const draw=()=>{g.clearRect(0,0,W,H);g.lineCap='round';
+  for(const w of wires){g.lineWidth=1.6;g.strokeStyle=INK;
+    if(w.cut){const r=Math.max(0,w.open)*16/(x1-x0);seg(w,0,w.cut-r);seg(w,w.cut+r,1)}else seg(w,0,1);
+    g.fillStyle=INK;disc(x0,w.y,4);disc(x1,w.y,5+w.flash*7)}
+  const slot={};
+  for(const p of pays){const w=wires[p.w];
+    if(p.s==='wait'){const i=slot[p.w]=(slot[p.w]||0)+1;g.strokeStyle=HOT;g.lineWidth=3;g.beginPath();g.arc(x0,w.y,5+i*5,-1.57,-1.57+6.28*p.t/p.full);g.stroke();continue}
+    const x=X(p.u),y=Y(w,p.u);
+    if(p.s==='out'){g.fillStyle=p.a?HOT:INK;disc(x,y,7.5)}else{g.fillStyle=BG;disc(x,y,4.5);g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(x,y,4.5,0,7);g.stroke()}}
+  for(const s of sparks){g.globalAlpha=s.t*2;g.fillStyle=s.c;disc(s.x,s.y,2.6)}g.globalAlpha=1;
+  for(const k in n){const e=$('n'+k),v=String(n[k]);if(e.textContent!==v)e.textContent=v}};
+const loop=t=>{raf=0;if(!on||!vis)return;step(Math.min(.033,(t-last)/1000||.016));last=t;draw();raf=requestAnimationFrame(loop)};
+const go=()=>{if(!raf&&on&&vis){last=performance.now();raf=requestAnimationFrame(loop)}};
+const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+cv.addEventListener('pointerdown',e=>{const p=at(e);let b=null,d=26;for(const w of wires){const k=Math.abs(w.y-p.y);if(k<d){d=k;b=w}}if(b)cut(b,(p.x-x0)/(x1-x0));ptr=p});
+cv.addEventListener('pointermove',e=>{const p=at(e);if(ptr)for(const w of wires)if((ptr.y-w.y)*(p.y-w.y)<=0&&ptr.y!==p.y){const u=(p.x-x0)/(x1-x0);if(u>0&&u<1)e.buttons?cut(w,u):pluck(w,u,Math.sign(p.y-ptr.y)*Math.min(260,60+Math.abs(p.y-ptr.y)*8))}ptr=p});
+cv.addEventListener('pointerleave',()=>ptr=null);
+const label=()=>$('pause').textContent=on?'Pause':'Play';
+$('pause').onclick=()=>{on=!on;label();go()};
+$('cut').onclick=()=>{if(!on){on=true;label();go()}wires.forEach(w=>cut(w,.2+Math.random()*.6))};
+const tint=()=>{const c=getComputedStyle(cv);INK=c.color;BG=c.backgroundColor;draw()};
+const netMO=new MutationObserver(tint);netMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
+const netRO=new ResizeObserver(()=>{size();draw()});netRO.observe(cv);document.fonts&&document.fonts.ready.then(()=>{size();draw()});
+const netIO=new IntersectionObserver(([e])=>{vis=e.isIntersecting;go()});netIO.observe(cv);
+size();for(let i=0;i<260;i++)step(.016);tint();
+if(still){on=false;label()}else{go();setTimeout(()=>{if(on&&wires[1])cut(wires[1],.62)},1500)}
+}
+{ // Retry timeline
+const $=i=>document.getElementById(i),T=[0,1,3,7,15],G=['0.2 s','0.4 s','0.8 s','1.6 s'],WAIT=['0','0.2','0.6','1.4','3'],still=matchMedia('(prefers-reduced-motion:reduce)');let timers=[];
+$('pick').innerHTML=[0,1,2,3,4,5].map(n=>`<label><input type="radio" name="fails" id="f${n}" value="${n}" ${n===3?'checked':''} aria-label="${n} times">${n}</label>`).join('');
+$('track').innerHTML=G.map((w,i)=>`<span class="gap" style="left:${(T[i]+T[i+1])/30*100}%">${w}</span>`).join('')+'<div class="run"></div>'+T.map(t=>`<div class="dot" style="left:${t/15*100}%"></div>`).join('');
+const dots=[...document.querySelectorAll('.dot')],run=document.querySelector('.run');
+const say=f=>{$('head').textContent=f>4?'Not charged':'Charged once';
+  $('body').textContent=f>4?'All five attempts failed, so the payment ends in a clear failed state. Nobody is left guessing whether the money moved.':f===0?'The first attempt got through. If the same request arrives again, its idempotency key returns this result and no second charge is made.':`Attempt ${f+1} got through after ${WAIT[f]} seconds of waiting. Every retry carried the same idempotency key, so it counts as one payment.`};
+const mark=(i,f)=>dots[i].className='dot '+(i<f?(f>4&&i===4?'dead':'bad'):'ok');
+const show=(f,move)=>{timers.forEach(clearTimeout);timers=[];const end=Math.min(f,4),pc=T[end]/15*100+'%';
+  dots.forEach(d=>d.className='dot');run.style.transition='none';run.style.width=0;
+  if(!move||still.matches){for(let i=0;i<=end;i++)mark(i,f);run.style.width=pc;say(f);return}
+  $('head').textContent='Sending';$('body').textContent='';run.offsetWidth;run.style.transition=`width ${T[end]*130}ms linear`;run.style.width=pc;
+  for(let i=0;i<=end;i++)timers.push(setTimeout(()=>{mark(i,f);if(i===end)say(f)},T[i]*130))};
+$('pick').addEventListener('change',e=>show(+e.target.value,true));show(3,false);
+}
+{ // Shell recreation: same commands and messages as kernel.c
+const $=i=>document.getElementById(i),out=$('out'),hi='Welcome to meechan++ kernel shell!\n';
+$('term').addEventListener('click',()=>{if(!String(getSelection()))$('cmd').focus({preventScroll:true})});
+$('line').addEventListener('submit',e=>{e.preventDefault();const c=$('cmd').value;$('cmd').value='';let t=out.textContent+'meechan++> '+c+'\n';
+  if(c==='help')t+="Built-in commands:\n  help - Show this help\n  clear - Clear the screen\n  echo <text> - Echo the text\n  reboot - Reboot the system\n";
+  else if(c==='clear')t='';else if(c.startsWith('echo '))t+=c.slice(5)+'\n';
+  else if(c==='reboot'){t+='Rebooting...\n';setTimeout(()=>out.textContent=hi,700)}
+  else t+="Unknown command. Type 'help'.\n";
+  out.textContent=t;$('term').scrollTop=1e6});
+}
+</script>
+</body>
 </html>
