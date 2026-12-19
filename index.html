@@ -102,7 +102,7 @@ legend{float:left;padding:0;font-weight:600}
 
 <section class="band pay"><div class="in">
   <div class="half"><h2>Payment orchestration</h2>
-  <div><p>The real project behind the wires above. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">PostgreSQL, Redis, Docker</p></div></div>
+  <div><p>The real project behind the wires above, which I started designing in December 2025 as Concord. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">Python, FastAPI, PostgreSQL, Redis, Docker</p><p><a href="https://github.com/meechan16/payment-orchestrator">View the code on GitHub</a></p></div></div>
   <fieldset><legend>Fail one payment</legend><div class="pick" id="pick"></div><span>times</span></fieldset>
   <div class="track" id="track" aria-hidden="true"></div>
   <div class="say" aria-live="polite"><strong id="head">Charged once</strong><p id="body">Attempt 4 got through after 1.4 seconds of waiting. Every retry carried the same idempotency key, so it counts as one payment.</p></div>
