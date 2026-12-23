@@ -30,7 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 <style>
 .hero{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
-#net{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);background:var(--bg);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#net{position:absolute;inset:0;width:100%;height:calc(100% - var(--foot,0px));color:var(--ink);background:var(--bg);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hero>:not(canvas){position:relative;pointer-events:none}.hero a,.hero button{pointer-events:auto}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
@@ -41,17 +41,20 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
 .stop h2{font-size:clamp(38px,min(6vw,9svh),88px)}
 .stop p,.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;margin-top:clamp(10px,2svh,20px);max-width:50ch}
 .stop p+p{margin-top:6px}
-.stop p a{display:inline-flex;align-items:center;min-height:44px;margin-right:24px;font-weight:600}
-.lead .tap{display:none}@media(pointer:coarse){.lead .tap{display:inline}.lead .keys{display:none}}
-.foot{margin-top:auto;padding-bottom:18px}
+.stage .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:clamp(12px,2svh,20px)}
+.act a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.go{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600}.go:hover{background:var(--hot);color:#111113}
+.stage{transition:opacity .25s}.riding .stage{opacity:0;visibility:hidden}.riding .stage>.on{visibility:hidden}
+.flat .go,.flat .score{display:none}
+.foot{margin:auto calc(-1*max(4vw,20px)) 0;padding:4px max(4vw,20px) 16px;background:var(--bg);border-top:2px solid var(--ink)}
 .route{display:flex;justify-content:space-between;gap:0 20px}
 .route a{display:flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;font-weight:500}
 .route a::before{content:"";flex:none;width:13px;height:13px;border:2px solid var(--ink);border-radius:50%}
 .route .seen::before{background:var(--ink)}.route [aria-current]::before{background:var(--hot);border-color:var(--hot)}
 .route a:hover{text-decoration:underline}
-.score{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;margin-top:6px}
-.score p{max-width:none}
-.score span{display:flex;gap:10px}
+.score{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;margin-top:6px}
+.score p{max-width:none;line-height:1.3}
+.score span{display:flex;flex:none;gap:8px}
 .score a,.score button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:99px;background:var(--bg);font-weight:600;text-decoration:none}
 .score a:hover,.score button:hover{background:var(--ink);color:var(--bg)}
 #map{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:99px;background:#fff;color:#111113;border:1.5px solid #111113;font-weight:600;text-decoration:none;transition:translate .25s,visibility .25s}
@@ -59,6 +62,7 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
 #map.off{translate:-50% 90px;visibility:hidden}
 #meechan-os,#awards{scroll-margin-top:32px}
 @media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.route{display:grid;grid-template-columns:repeat(3,auto);font-size:16px;gap:0 12px}.stop p,.lead{font-size:16px}}
+@media(max-width:640px){.riding .route{visibility:hidden}.score a,.score button{padding:0 14px;font-size:15px}.score p{font-size:15px;min-height:2.6em;align-content:center}}
 @media(max-width:400px){.route{font-size:15px;gap:0 8px}.route a{gap:6px;white-space:nowrap}}
 @media(max-width:350px){.hero{min-height:840px}.route{grid-template-columns:1fr 1fr}}
 </style>
@@ -68,18 +72,19 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
   <nav aria-label="Main"><a href="#top"><b>Ansh Varma</b></a><div><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="https://github.com/meechan16">GitHub</a></div></nav>
   <div class="stage" id="stage" aria-live="polite">
     <div class="on"><h1>I build backends that stay correct when things fail.</h1>
-      <p class="lead">You are the orange payment. <span class="keys">Ride the wires with your arrow keys, or click where you want to go.</span><span class="tap">Tap a wire to ride it, or hold to keep moving.</span> Each stop is part of my work. Wires will snap.</p></div>
-    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p><a href="#salesforce">Read about the internship</a></p></div>
-    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p><a href="#projects">See OpsDesk</a></p></div>
-    <div class="stop"><h2>Payments</h2><p>The real system behind these wires. Every retry carries the same key, so a payment that fails halfway is still charged once.</p><p><a href="#payments">Try failing a payment</a></p></div>
-    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p><a href="#meechan-os">Open the shell</a></p></div>
-    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p><a href="#awards">See all awards</a></p></div>
-    <div class="stop"><h2>Contact</h2><p>You made it across. Want to talk about backends, payments or a role?</p><p><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a></p></div>
+      <p class="lead">You are the orange payment. Ride the wires to see my work, and change wires before one snaps.</p>
+      <p class="act"><button class="go" type="button">Start riding</button></p></div>
+    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#salesforce">Read about the internship</a></p></div>
+    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#projects">See OpsDesk</a></p></div>
+    <div class="stop"><h2>Payments</h2><p>The real system behind these wires. Every retry carries the same key, so a payment that fails halfway is still charged once.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#payments">Try failing a payment</a></p></div>
+    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#meechan-os">Open the shell</a></p></div>
+    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#awards">See all awards</a></p></div>
+    <div class="stop"><h2>Contact</h2><p>You made it across. Want to talk about backends, payments or a role?</p><p class="act"><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a><button class="go" type="button">Ride again</button></p></div>
   </div>
   <div class="foot">
     <div class="route" id="route" role="navigation" aria-label="Stops"><a href="#salesforce">Salesforce</a><a href="#projects">OpsDesk</a><a href="#payments">Payments</a><a href="#meechan-os">Meechan OS</a><a href="#awards">Awards</a><a href="#contact">Contact</a></div>
-    <div class="score"><p id="msg" role="status">0 of 6 stops, 0 retries, charged once</p>
-    <span><a href="#about">Skip the game</a><button id="pause" type="button">Pause</button></span></div>
+    <div class="score"><p id="msg" role="status">0 of 6 stops, 0 retries</p>
+    <span><a href="#about">Skip game</a><button id="pause" type="button">Pause</button></span></div>
   </div>
 </header>
 <a id="map" class="off" href="#top">Back to the map</a>
@@ -218,114 +223,6 @@ footer :focus-visible{outline-color:#fff}
 </div></footer>
 
 <script>
-{ // Wire game. The visitor is a payment riding between stops; a snapped wire sends it back to the last stop to retry.
-const $=i=>document.getElementById(i),cv=$('net'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const GAP=20,HOT='#ff4b14',names=['Salesforce','OpsDesk','Payments','Meechan OS','Awards','Contact'],lanes=[1,0,2,1,3,1];
-const panels=[...$('stage').children],links=[...$('route').children],seen=new Set();
-let INK='#111113',BG='#fff',W=0,H=0,L=0,N=0,mid=0,top=0,cam=0,clock=0,wires=[],stops=[],cuts=[],sparks=[],traffic=[];
-let on=true,vis=false,started=false,last=0,raf=0,spawn=1.2,retries=0,here=-1,goal=null,hold=null;
-const keys=new Set(),me={x:0,v:0,w:1,from:1,hop:1,wait:0,full:1,tries:0,face:1};
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),was=L;
-  W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
-  top=$('stage').getBoundingClientRect().bottom-r.top+44;const bot=document.querySelector('.foot').getBoundingClientRect().top-r.top-26;
-  const pitch=clamp(W*.72,380,900),k=4;L=pitch*6+120;N=Math.ceil(L/GAP)+1;mid=(top+bot)/2;
-  wires=Array.from({length:k},(_,i)=>({y:top+(bot-top)*i/(k-1),d:new Float32Array(N),v:new Float32Array(N)}));
-  stops=names.map((n,i)=>({x:i===5?L:pitch*(i+.75),w:lanes[i],n}));cuts=[];goal=null;
-  if(was)me.x*=L/was;if(here>=0&&!keys.size)me.x=stops[here].x;
-  if(!traffic.length)traffic=Array.from({length:12},()=>({w:Math.random()*4|0,x:Math.random()*L,v:50+Math.random()*70}));
-  cam=want()};
-const pad=()=>Math.max(W*.04,20)+12;
-const want=()=>clamp(me.x-W*(me.face>0?.36:.64),-pad(),Math.max(-pad(),L-W+pad()));
-const Y=(i,x)=>{const w=wires[i],f=clamp(x/GAP,0,N-1.001),j=f|0,sway=w.d[j]+(w.d[j+1]-w.d[j])*(f-j);
-  let y=mid+(w.y-mid)*ease(x/240)*ease((L-x)/240)+sway;
-  for(const c of cuts)if(c.w===i){const d=Math.abs(x-c.x);if(c.warn>0){if(d<80)y+=Math.sin(clock*85+x*.4)*5*(1-d/80)}else if(d<200)y+=c.open*28*(1-d/200)**3}
-  return y};
-const pluck=(i,x,a)=>{const w=wires[i],c=x/GAP;for(let j=Math.max(1,c-8|0);j<Math.min(N-1,c+8);j++)w.v[j]+=a*Math.exp(-((j-c)**2)/5)};
-const burst=(x,y,k,c)=>{for(let i=0;i<k;i++){const a=Math.random()*6.28,s=50+Math.random()*190;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,c})}};
-const tell=t=>{$('msg').textContent=t||`${seen.size} of 6 stops, ${retries} ${retries===1?'retry':'retries'}, charged once`};
-const visit=i=>{if(here===i)return;here=i;me.tries=0;seen.add(i);
-  panels.forEach((p,j)=>p.classList.toggle('on',j===i+1));
-  links.forEach((a,j)=>{a.classList.toggle('seen',seen.has(j));j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
-  if(on){pluck(me.w,me.x,220);burst(stops[i].x,Y(me.w,me.x),8,INK)}
-  tell(seen.size===6?`All 6 stops, ${retries} ${retries===1?'retry':'retries'}, still charged once`:'')};
-const hop=d=>{const to=me.w+d;if(me.wait>0||me.hop<1||to<0||to>=wires.length)return;pluck(me.w,me.x,-150);me.from=me.w;me.w=to;me.hop=0};
-const crash=()=>{burst(me.x,Y(me.w,me.x),18,HOT);retries++;me.full=me.wait=Math.min(1.4,.5*1.4**me.tries++);
-  const s=stops[here];me.x=s?s.x:0;me.w=me.from=s?s.w:1;me.v=0;me.hop=1;goal=null;hold=null;
-  tell(`Wire snapped. Retry ${retries} starts from ${s?s.n:'the beginning'}.`)};
-const clear=(x,r)=>x>280&&x<L-280&&stops.every(s=>Math.abs(s.x-x)>r);
-const addCut=()=>{const ahead=me.x+me.face*W*(.3+Math.random()*.4),x=started?ahead:cam+W*(.35+Math.random()*.6),w=started&&Math.random()<.6?me.w:Math.random()*4|0;
-  if(clear(x,90)&&cuts.every(c=>Math.abs(c.x-x)>150||c.w!==w)&&cuts.filter(c=>Math.abs(c.x-x)<200).length<2)cuts.push({w,x,warn:.95,left:2.6,open:0,ov:5})};
-const drive=t=>{
-  if(me.wait>0){me.wait-=t;return}
-  let top=clamp(W*.5,250,540),dir=(keys.has('r')?1:0)-(keys.has('l')?1:0),v=dir*top;
-  if(hold)goal={x:clamp(hold.x+cam,0,L),w:hold.w};
-  if(goal){const dx=goal.x-me.x;if(goal.ride!==undefined)top=goal.top;v=clamp(dx*6,-top,top);
-    if(goal.w!==me.w&&me.hop>=1&&(goal.ride===undefined||Math.abs(dx)<240))hop(Math.sign(goal.w-me.w));
-    if(Math.abs(dx)<4&&goal.w===me.w&&me.hop>=1){me.x=goal.x;v=me.v=0;const i=goal.ride;goal=null;if(i!==undefined)visit(i)}}
-  if(Math.abs(v)>1)me.face=Math.sign(v);
-  me.v+=(v-me.v)*Math.min(1,t*9);const was=me.x;me.x=clamp(me.x+me.v*t,0,L);
-  if(me.hop<1){me.hop+=t/.17;if(me.hop>=1){me.hop=1;pluck(me.w,me.x,190)}}
-  else{const w=wires[me.w],c=me.x/GAP;for(let j=Math.max(1,c-3|0);j<Math.min(N-1,c+4);j++)w.v[j]+=5200*Math.exp(-((j-c)**2)/3)*t;
-    if(!goal||goal.ride===undefined)for(const c of cuts)if(c.w===me.w&&c.warn<=0&&c.left>0&&Math.min(was,me.x)<c.x+26&&Math.max(was,me.x)>c.x-26)return crash()}
-  if(started&&(!goal||goal.ride===undefined)&&me.hop>=1)stops.forEach((s,i)=>{if((i===5||s.w===me.w)&&Math.min(was,me.x)<s.x+14&&Math.max(was,me.x)>s.x-14)visit(i)})};
-const step=t=>{clock+=t;
-  for(const w of wires)for(let r=0;r<4;r++){const h=t/4;for(let j=1;j<N-1;j++)w.v[j]+=((w.d[j-1]+w.d[j+1]-2*w.d[j])*9000-w.d[j]*60-w.v[j]*3.2)*h;for(let j=1;j<N-1;j++)w.d[j]+=w.v[j]*h}
-  if((spawn-=t)<0){spawn=(started?.75:1.8)+Math.random()*.7;if(!goal||goal.ride===undefined)addCut()}
-  for(const c of cuts){if(c.warn>0){if((c.warn-=t)<=0){pluck(c.w,c.x,280);burst(c.x,Y(c.w,c.x),9,INK)}continue}
-    c.left-=t;const up=c.left>0?1:0;c.ov+=((up-c.open)*150-c.ov*11)*t;c.open=Math.max(0,c.open+c.ov*t)}
-  cuts=cuts.filter(c=>c.left>0||c.open>.04);
-  drive(t);
-  for(const p of traffic){p.x+=p.v*t;const c=cuts.find(c=>c.w===p.w&&c.warn<=0&&Math.abs(c.x-p.x)<22);if(c)burst(p.x,Y(p.w,p.x),5,INK);if(c||p.x>L){p.x=0;p.w=Math.random()*4|0}}
-  for(const s of sparks){s.t-=t;s.x+=s.vx*t;s.y+=s.vy*t;s.vy+=300*t}sparks=sparks.filter(s=>s.t>0);
-  cam+=(want()-cam)*Math.min(1,t*5)};
-const disc=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-const draw=()=>{g.clearRect(0,0,W,H);g.save();g.translate(-cam,0);g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
-  const a=Math.max(0,cam-10),b=Math.min(L,cam+W+10);
-  wires.forEach((_,i)=>{const mine=cuts.filter(c=>c.w===i);g.lineWidth=1.8;g.beginPath();let pen=false;
-    for(let x=a;;x=Math.min(b,x+6)){if(mine.some(c=>c.warn<=0&&Math.abs(c.x-x)<34*c.open))pen=false;else{pen?g.lineTo(x,Y(i,x)):g.moveTo(x,Y(i,x));pen=true}if(x>=b)break}g.stroke();
-    for(const c of mine)if(c.warn>0){g.lineWidth=5;g.beginPath();for(let x=c.x-36;x<=c.x+36;x+=6)g.lineTo(x,Y(i,x));g.stroke()}});
-  g.fillStyle=INK;disc(0,mid,7);
-  for(const p of traffic)if(p.x>a&&p.x<b)disc(p.x,Y(p.w,p.x),4.5);
-  const fs=W<640?17:21;g.font=`600 ${fs}px Grotesk,system-ui,sans-serif`;
-  stops.forEach((s,i)=>{if(s.x<a-200||s.x>b+200)return;const y=Y(s.w,s.x),r=W<640?13:17;g.fillStyle=seen.has(i)?INK:BG;disc(s.x,y,r);g.lineWidth=3;g.beginPath();g.arc(s.x,y,r,0,7);g.stroke();
-    g.textAlign=i===5?'right':'center';g.strokeStyle=BG;g.lineWidth=7;const x=i===5?s.x+r:s.x;g.strokeText(s.n,x,y-r-12);g.fillStyle=INK;g.fillText(s.n,x,y-r-12);g.strokeStyle=INK});
-  const k=me.hop,y=k<1?Y(me.from,me.x)*(1-k)+Y(me.w,me.x)*k-16*Math.sin(k*Math.PI):Y(me.w,me.x);
-  if(me.wait>0){g.strokeStyle=HOT;g.lineWidth=4;g.beginPath();g.arc(me.x,y,24,-1.57,-1.57+6.28*me.wait/me.full);g.stroke()}
-  else{const s=clamp(Math.abs(me.v)/2600,0,.28);g.fillStyle=HOT;g.beginPath();g.ellipse(me.x,y,11*(1+s),11*(1-s*.7),0,0,7);g.fill()}
-  for(const s of sparks){g.globalAlpha=Math.min(1,s.t*2);g.fillStyle=s.c;disc(s.x,s.y,3)}g.restore();g.globalAlpha=1};
-const loop=t=>{raf=0;if(!on||!vis)return;step(clamp((t-last)/1000,.001,.033));last=t;draw();raf=requestAnimationFrame(loop)};
-const go=()=>{if(!raf&&on&&vis){last=performance.now();raf=requestAnimationFrame(loop)}};
-const label=()=>$('pause').textContent=on?'Pause':'Play';
-const wake=()=>{started=true;if(!on){on=true;label()}go()};
-const lane=y=>{let b=0;wires.forEach((w,i)=>{if(Math.abs(w.y-y)<Math.abs(wires[b].y-y))b=i});return b};
-const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,w:lane(e.clientY-r.top)}};
-cv.addEventListener('pointerdown',e=>{if(e.button)return;hold=at(e);wake();if(e.pointerType==='mouse')cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(hold)hold=at(e)});
-cv.addEventListener('pointerup',()=>{if(hold)goal={x:clamp(hold.x+cam,0,L),w:hold.w};hold=null});
-cv.addEventListener('pointercancel',()=>{hold=goal=null});
-const MAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'};
-addEventListener('keydown',e=>{if(e.key==='Escape'){started=false;keys.clear();return}
-  const k=MAP[e.key.length===1?e.key.toLowerCase():e.key];
-  if(!k||!vis||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea'))return;
-  if(!started&&(k==='u'||k==='d'))return; // until play starts, up and down still scroll the page
-  e.preventDefault();wake();goal=hold=null;if(k==='u')hop(-1);else if(k==='d')hop(1);else keys.add(k)});
-addEventListener('keyup',e=>keys.delete(MAP[e.key.length===1?e.key.toLowerCase():e.key]));
-addEventListener('blur',()=>{keys.clear();hold=null});
-links.forEach((a,i)=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const s=stops[i];
-  if(still||!on){Object.assign(me,{x:s.x,w:s.w,from:s.w,hop:1,v:0,wait:0});visit(i);cam=want();draw();return}
-  wake();cuts.forEach(c=>{c.warn=0;c.left=0});me.wait=0;hold=null;goal={x:s.x,w:s.w,ride:i,top:Math.max(560,Math.abs(s.x-me.x)/1.1)}}));
-$('pause').onclick=()=>{on=!on;keys.clear();label();go()};
-const tint=()=>{const c=getComputedStyle(cv);INK=c.color;BG=c.backgroundColor;draw()};
-new MutationObserver(tint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
-size();tint();
-new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(r.width!==W||r.height!==H){size();draw()}}).observe(cv);
-document.fonts&&document.fonts.ready.then(()=>{size();draw()});
-const back=$('map'),end=document.querySelector('.end');let heroSeen=true,endSeen=false;const pill=()=>back.classList.toggle('off',heroSeen||endSeen);
-new IntersectionObserver(([e])=>{vis=e.intersectionRatio>.5;heroSeen=e.isIntersecting;if(!vis)keys.clear();pill();go()},{threshold:[0,.5]}).observe(cv);
-new IntersectionObserver(([e])=>{endSeen=e.isIntersecting;pill()}).observe(end);
-if(still){on=false;label()}
-}
 { // Retry timeline
 const $=i=>document.getElementById(i),T=[0,1,3,7,15],G=['0.2 s','0.4 s','0.8 s','1.6 s'],WAIT=['0','0.2','0.6','1.4','3'],still=matchMedia('(prefers-reduced-motion:reduce)');let timers=[];
 $('pick').innerHTML=[0,1,2,3,4,5].map(n=>`<label><input type="radio" name="fails" id="f${n}" value="${n}" ${n===3?'checked':''} aria-label="${n} times">${n}</label>`).join('');
@@ -352,5 +249,7 @@ $('line').addEventListener('submit',e=>{e.preventDefault();const c=$('cmd').valu
   out.textContent=t;$('term').scrollTop=1e6});
 }
 </script>
+<script src="three.min.js" defer></script>
+<script src="game.js" defer></script>
 </body>
 </html>
