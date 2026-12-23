@@ -29,34 +29,60 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 
 <style>
-.hero{position:relative;height:100svh;min-height:680px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
-#net{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);background:var(--bg);cursor:crosshair;touch-action:pan-y;user-select:none}
+.hero{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
+#net{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);background:var(--bg);cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hero>:not(canvas){position:relative;pointer-events:none}.hero a,.hero button{pointer-events:auto}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 nav b{font-weight:600}nav div{display:flex;gap:0 24px}
-h1{font-size:clamp(42px,min(8.2vw,13svh),124px);line-height:.94;letter-spacing:-.045em;max-width:13ch;margin-top:clamp(12px,3svh,36px)}
-.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;margin-top:clamp(14px,2.4svh,26px);max-width:46ch}
-.foot{margin-top:auto;padding-block:16px 20px;display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between}
-.foot dl{display:flex;flex-wrap:wrap;gap:4px 36px;margin:0}
-.foot dl div{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:8px}
-.foot dt{font-size:15px}.foot dd{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.foot span{display:flex;gap:10px}
-.foot button{min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:99px;background:var(--bg);font-weight:600}
-.foot #cut{background:var(--ink);color:var(--bg)}.foot button:active{transform:scale(.96)}
-@media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.foot dl{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:0 16px}.foot dd{font-size:20px}}
+.stage{display:grid;margin-top:clamp(4px,2svh,28px)}
+.stage>*{grid-area:1/1;visibility:hidden}.stage>.on{visibility:visible}
+h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.045em;max-width:15ch}@media(min-width:900px){h1{max-width:24ch}}
+.stop h2{font-size:clamp(38px,min(6vw,9svh),88px)}
+.stop p,.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;margin-top:clamp(10px,2svh,20px);max-width:50ch}
+.stop p+p{margin-top:6px}
+.stop p a{display:inline-flex;align-items:center;min-height:44px;margin-right:24px;font-weight:600}
+.lead .tap{display:none}@media(pointer:coarse){.lead .tap{display:inline}.lead .keys{display:none}}
+.foot{margin-top:auto;padding-bottom:18px}
+.route{display:flex;justify-content:space-between;gap:0 20px}
+.route a{display:flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;font-weight:500}
+.route a::before{content:"";flex:none;width:13px;height:13px;border:2px solid var(--ink);border-radius:50%}
+.route .seen::before{background:var(--ink)}.route [aria-current]::before{background:var(--hot);border-color:var(--hot)}
+.route a:hover{text-decoration:underline}
+.score{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between;margin-top:6px}
+.score p{max-width:none}
+.score span{display:flex;gap:10px}
+.score a,.score button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:99px;background:var(--bg);font-weight:600;text-decoration:none}
+.score a:hover,.score button:hover{background:var(--ink);color:var(--bg)}
+#map{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:99px;background:#fff;color:#111113;border:1.5px solid #111113;font-weight:600;text-decoration:none;transition:translate .25s,visibility .25s}
+#map::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--hot)}
+#map.off{translate:-50% 90px;visibility:hidden}
+#meechan-os,#awards{scroll-margin-top:32px}
+@media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.route{display:grid;grid-template-columns:repeat(3,auto);font-size:16px;gap:0 12px}.stop p,.lead{font-size:16px}}
+@media(max-width:400px){.route{font-size:15px;gap:0 8px}.route a{gap:6px;white-space:nowrap}}
+@media(max-width:350px){.hero{min-height:840px}.route{grid-template-columns:1fr 1fr}}
 </style>
 <main id="top">
 <header class="hero band">
   <canvas id="net" aria-hidden="true"></canvas>
   <nav aria-label="Main"><a href="#top"><b>Ansh Varma</b></a><div><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="https://github.com/meechan16">GitHub</a></div></nav>
-  <h1>I build backends that stay correct when things fail.</h1>
-  <p class="lead">Those are payments crossing the wires. Slash a few and see if you can get someone charged twice.</p>
+  <div class="stage" id="stage" aria-live="polite">
+    <div class="on"><h1>I build backends that stay correct when things fail.</h1>
+      <p class="lead">You are the orange payment. <span class="keys">Ride the wires with your arrow keys, or click where you want to go.</span><span class="tap">Tap a wire to ride it, or hold to keep moving.</span> Each stop is part of my work. Wires will snap.</p></div>
+    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p><a href="#salesforce">Read about the internship</a></p></div>
+    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p><a href="#projects">See OpsDesk</a></p></div>
+    <div class="stop"><h2>Payments</h2><p>The real system behind these wires. Every retry carries the same key, so a payment that fails halfway is still charged once.</p><p><a href="#payments">Try failing a payment</a></p></div>
+    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p><a href="#meechan-os">Open the shell</a></p></div>
+    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p><a href="#awards">See all awards</a></p></div>
+    <div class="stop"><h2>Contact</h2><p>You made it across. Want to talk about backends, payments or a role?</p><p><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a></p></div>
+  </div>
   <div class="foot">
-    <dl><div><dt>charged</dt><dd id="nC">0</dd></div><div><dt>retries</dt><dd id="nR">0</dd></div><div><dt>duplicates ignored</dt><dd id="nD">0</dd></div><div><dt>charged twice</dt><dd id="nX">0</dd></div></dl>
-    <span><button id="cut" type="button">Cut every wire</button><button id="pause" type="button">Pause</button></span>
+    <div class="route" id="route" role="navigation" aria-label="Stops"><a href="#salesforce">Salesforce</a><a href="#projects">OpsDesk</a><a href="#payments">Payments</a><a href="#meechan-os">Meechan OS</a><a href="#awards">Awards</a><a href="#contact">Contact</a></div>
+    <div class="score"><p id="msg" role="status">0 of 6 stops, 0 retries, charged once</p>
+    <span><a href="#about">Skip the game</a><button id="pause" type="button">Pause</button></span></div>
   </div>
 </header>
+<a id="map" class="off" href="#top">Back to the map</a>
 
 <style>
 .about{padding-block:clamp(64px,10vw,150px)}
@@ -86,7 +112,7 @@ legend{float:left;padding:0;font-weight:600}
 @media(max-width:820px){.ops .g,.half{grid-template-columns:minmax(0,1fr)}.ops img{width:150vw;max-width:none}}
 @media(max-width:640px){.gap:first-of-type{display:none}.say{min-height:146px}}
 </style>
-<section class="band about"><div class="in">
+<section class="band about" id="about"><div class="in">
   <p>I'm Ansh, a backend engineer studying Computer Science and Applied Mathematics at IIIT-Delhi.</p>
   <p>In summer 2026 I interned at Salesforce. In January 2027 I join Jio.</p>
 </div></section>
@@ -101,7 +127,7 @@ legend{float:left;padding:0;font-weight:600}
   <img src="opsdesk.webp" width="1800" height="1125" alt="OpsDesk ticket page showing a hotel booking issue, its check-in countdown, activity timeline, related tickets and the reasons an agent was assigned.">
 </div></section>
 
-<section class="band pay"><div class="in">
+<section class="band pay" id="payments"><div class="in">
   <div class="half"><h2>Payment orchestration</h2>
   <div><p>The real project behind the wires above, which I started designing in December 2025 as Concord. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">Python, FastAPI, PostgreSQL, Redis, Docker</p><p><a href="https://github.com/meechan16/payment-orchestrator">View the code on GitHub</a></p></div></div>
   <fieldset><legend>Fail one payment</legend><div class="pick" id="pick"></div><span>times</span></fieldset>
@@ -130,7 +156,7 @@ legend{float:left;padding:0;font-weight:600}
 <section class="os band"><div class="in">
   <h2>More projects</h2>
   <div class="grid">
-    <article class="wide"><div><h3><a href="https://github.com/meechan16/SimpleBootloader">Meechan OS</a></h3><p>A small 32-bit operating system I wrote from scratch, with its own text-mode shell and a keyboard driver that reads straight from the hardware port.</p><p>This is a browser recreation of its shell. Try <b>help</b>.</p><p class="stack">C, x86 Assembly</p></div>
+    <article class="wide" id="meechan-os"><div><h3><a href="https://github.com/meechan16/SimpleBootloader">Meechan OS</a></h3><p>A small 32-bit operating system I wrote from scratch, with its own text-mode shell and a keyboard driver that reads straight from the hardware port.</p><p>This is a browser recreation of its shell. Try <b>help</b>.</p><p class="stack">C, x86 Assembly</p></div>
     <div id="term"><div id="out">Welcome to meechan++ kernel shell!
 </div><form id="line" autocomplete="off"><label for="cmd">meechan++&gt;</label><input id="cmd" maxlength="127" spellcheck="false" autocapitalize="off" enterkeyhint="go"></form></div></article>
     <article><h3><a href="https://github.com/meechan16/pawsh">pawsh</a></h3><p>A Unix shell with file redirection and background jobs. It logs every command with its process ID and run time in shared memory.</p><p class="stack">C, POSIX</p></article><article><h3><a href="https://github.com/meechan16/Custom-OS-Module">ELF loader and thread library</a></h3><p>Operating systems coursework with a classmate: a loader that runs ELF programs by mapping each page only when it is first touched, and a parallel-for library on pthreads.</p><p class="stack">C, C++, Linux</p></article><article><h3><a href="https://github.com/meechan16/TheNudge">The Nudge</a></h3><p>Turns plain sentences like “call with Ansh next Friday at 11am” into Google Calendar events, through Google sign-in and the Calendar API.</p><p class="stack">Python, React, TypeScript</p></article><article><h3><a href="https://github.com/meechan16/Grade_Predictor">Grade Predictor</a></h3><p>Estimates a student’s SGPA and CGPA during the semester from the marks so far, with separate views for students, instructors and admins.</p><p class="stack">Python, Flask, MySQL, React</p></article><article><h3><a href="https://github.com/meechan16/CUDA-at-Scale">CUDA image pipeline</a></h3><p>Runs batches of images through blur, edge detection and contrast steps on the GPU, with my own CUDA kernel for histogram equalization.</p><p class="stack">CUDA, C++, NVIDIA NPP</p></article><article><h3><a href="https://github.com/meechan16/Collatz-Sequence-Visualization">Collatz visualizer</a></h3><p>Type a number and watch its 3x+1 sequence plotted step by step as it falls to 1.</p><p class="stack">Python, Matplotlib</p></article>
@@ -164,14 +190,14 @@ footer :focus-visible{outline-color:#fff}
   <h2>Experience</h2>
   <ol class="jobs">
     <li class="next"><div><h3>Jio</h3><span>GET intern</span><span>Starting Jan 2027</span></div><div><p>Joining as a Graduate Engineer Trainee intern in Navi Mumbai for six months.</p></div></li>
-    <li><div><h3>Salesforce</h3><span>AMTS intern</span><span>May to Jul 2026</span></div><div><p>Built the Is Blank and Is Not Blank visibility rules for Lightning App Builder, its most requested visibility feature, with 8,280 points on Idea Exchange.</p><p>I took it from UI to persistence, metadata and formula generation. It shipped behind a feature flag with 80%+ test coverage and no production regressions.</p></div></li>
+    <li id="salesforce"><div><h3>Salesforce</h3><span>AMTS intern</span><span>May to Jul 2026</span></div><div><p>Built the Is Blank and Is Not Blank visibility rules for Lightning App Builder, its most requested visibility feature, with 8,280 points on Idea Exchange.</p><p>I took it from UI to persistence, metadata and formula generation. It shipped behind a feature flag with 80%+ test coverage and no production regressions.</p></div></li>
     <li><div><h3>Ninefold</h3><span>Backend engineer, contract</span><span>Aug 2025 to now</span></div><div><p>Designed and delivered 6+ production backends for business clients, covering REST APIs, authentication and databases, at 99.9% uptime.</p></div></li>
     <li><div><h3>The Ahuja Lab</h3><span>Undergraduate researcher</span><span>May 2025 to Apr 2026</span></div><div><p>Designed a dynamic programming approach to finding paths in large knowledge graphs, and compared it with DFS, BFS and k-shortest-path algorithms.</p></div></li>
     <li><div><h3>InfraQR</h3><span>SDE intern</span><span>Jan to Aug 2025</span></div><div><p>Owned the backend of a QR-based lab management system used by over 100 researchers: APIs, role-based access, analytics and deployment. Inventory tracking errors fell by 40%.</p></div></li>
     <li><div><h3>IndiGo</h3><span>Data analyst</span><span>Jun to Jul 2024</span></div><div><p>Analyzed over 8,000 in-flight entertainment sessions in Python. The findings led to a 15% rise in viewer engagement.</p></div></li>
     <li><div><h3>G4S IT Services</h3><span>Summer intern</span><span>Jun 2022</span></div><div><p>Designed relational databases, wrote more than 30 stored procedures and made SQL queries about 20% faster.</p></div></li>
   </ol>
-  <h2 style="margin-top:clamp(64px,9vw,130px)">Awards</h2>
+  <h2 id="awards" style="margin-top:clamp(64px,9vw,130px)">Awards</h2>
   <ul class="won">
     <li><b>Top 50 of 83,000</b>Amazon ML Challenge</li>
     <li><b>Winner</b>Samsaya, IIT Mandi</li>
@@ -182,7 +208,7 @@ footer :focus-visible{outline-color:#fff}
 </div></section>
 </main>
 
-<footer class="band"><div class="in">
+<footer class="band" id="contact"><div class="in">
   <p class="ask">Want to talk about backends, payments or a role? Message me.</p>
   <ul class="links">
     <li><a href="https://linkedin.com/in/anshvarma16"><b>LinkedIn</b><span>linkedin.com/in/anshvarma16</span></a></li>
@@ -192,67 +218,113 @@ footer :focus-visible{outline-color:#fff}
 </div></footer>
 
 <script>
-{ // Payment network. Each wire carries a payment out and its receipt back; cuts lose either one.
+{ // Wire game. The visitor is a payment riding between stops; a snapped wire sends it back to the last stop to retry.
 const $=i=>document.getElementById(i),cv=$('net'),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const N=64,seen=new Map(),n={C:0,R:0,D:0,X:0},HOT='#ff4b14';let INK='#111113',BG='#fff';
-let W=0,H=0,x0=0,x1=0,wires=[],pays=[],sparks=[],key=0,on=true,vis=true,last=0,ptr=null,raf=0;
-const mk=i=>({y:0,d:new Float32Array(N),v:new Float32Array(N),cut:0,heal:0,open:0,ov:0,flash:0,next:.2+i*.35});
-const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
-  const top=document.querySelector('.lead').getBoundingClientRect().bottom-r.top+34,bot=document.querySelector('.foot').getBoundingClientRect().top-r.top-22;
-  const k=Math.max(3,Math.min(7,Math.floor((bot-top)/34)+1));x0=Math.max(W*.04,20)+8;x1=W-x0;
-  while(wires.length<k)wires.push(mk(wires.length));wires.length=k;pays=pays.filter(p=>p.w<k);
-  wires.forEach((w,i)=>w.y=top+(bot-top)*(k>1?i/(k-1):.5))};
-const X=u=>x0+(x1-x0)*u;
-const Y=(w,u)=>{const f=u*(N-1),i=Math.min(N-2,f|0),a=w.d[i]+(w.d[i+1]-w.d[i])*(f-i);let s=0;
-  if(w.cut){const L=u<w.cut?u/w.cut:(1-u)/(1-w.cut);s=w.open*30*L*L*L}return w.y+a+s};
-const pluck=(w,u,a)=>{const c=u*(N-1);for(let i=1;i<N-1;i++)w.v[i]+=a*Math.exp(-((i-c)**2)/5)};
-const cut=(w,u)=>{if(w.cut)return;w.cut=Math.max(.08,Math.min(.92,u));w.heal=2.6;w.ov=5;pluck(w,w.cut,260);burst(X(w.cut),w.y,10,INK)};
-const burst=(x,y,k,c)=>{for(let i=0;i<k;i++){const a=Math.random()*6.28,s=40+Math.random()*150;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.5,c})}};
-const lose=(p,w)=>{burst(X(w.cut),Y(w,w.cut),7,HOT);p.s='wait';p.full=p.t=.5*2**Math.min(p.a,3);p.a++};
-const step=t=>{
-  wires.forEach((w,i)=>{
-    for(let r=0;r<4;r++){const h=t/4;for(let j=1;j<N-1;j++)w.v[j]+=((w.d[j-1]+w.d[j+1]-2*w.d[j])*9000-w.d[j]*60-w.v[j]*2.6)*h;for(let j=1;j<N-1;j++)w.d[j]+=w.v[j]*h}
-    if(w.cut){w.heal-=t;const go=w.heal>0?1:0;w.ov+=((go-w.open)*150-w.ov*9)*t;w.open+=w.ov*t;if(!go&&w.open<.03){pluck(w,w.cut,-160);w.cut=w.open=w.ov=0}}
-    w.flash=Math.max(0,w.flash-t*3);
-    if((w.next-=t)<0){w.next=1.1+Math.random()*1.5;pays.push({w:i,k:++key,u:0,s:'out',a:0,t:0,v:.2+Math.random()*.08})}
-  });
-  for(const p of pays){const w=wires[p.w];
-    if(p.s==='wait'){if((p.t-=t)<0){p.s='out';p.u=0;n.R++}continue}
-    const was=p.u;p.u+=(p.s==='out'?1:-1.5)*p.v*t;
-    if(w.cut&&(was-w.cut)*(p.u-w.cut)<=0){lose(p,w);continue}
-    if(p.s==='out'&&p.u>=1){const c=seen.get(p.k)||0;if(c){n.D++}else{seen.set(p.k,c+1);n.C++;if(c+1>1)n.X++;w.flash=1;pluck(w,.95,50)}p.u=1;p.s='back'}
-    else if(p.s==='back'&&p.u<=0){p.s='done';seen.delete(p.k)}
-  }
-  pays=pays.filter(p=>p.s!=='done');
-  for(const s of sparks){s.t-=t;s.x+=s.vx*t;s.y+=s.vy*t;s.vy+=240*t}sparks=sparks.filter(s=>s.t>0)};
-const seg=(w,a,b)=>{g.beginPath();const k=Math.max(2,Math.ceil((b-a)*90));for(let i=0;i<=k;i++){const u=a+(b-a)*i/k;g.lineTo(X(u),Y(w,u))}g.stroke()};
+const GAP=20,HOT='#ff4b14',names=['Salesforce','OpsDesk','Payments','Meechan OS','Awards','Contact'],lanes=[1,0,2,1,3,1];
+const panels=[...$('stage').children],links=[...$('route').children],seen=new Set();
+let INK='#111113',BG='#fff',W=0,H=0,L=0,N=0,mid=0,top=0,cam=0,clock=0,wires=[],stops=[],cuts=[],sparks=[],traffic=[];
+let on=true,vis=false,started=false,last=0,raf=0,spawn=1.2,retries=0,here=-1,goal=null,hold=null;
+const keys=new Set(),me={x:0,v:0,w:1,from:1,hop:1,wait:0,full:1,tries:0,face:1};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+const size=()=>{const r=cv.getBoundingClientRect(),q=Math.min(devicePixelRatio||1,2),was=L;
+  W=r.width;H=r.height;cv.width=W*q;cv.height=H*q;g.setTransform(q,0,0,q,0,0);
+  top=$('stage').getBoundingClientRect().bottom-r.top+44;const bot=document.querySelector('.foot').getBoundingClientRect().top-r.top-26;
+  const pitch=clamp(W*.72,380,900),k=4;L=pitch*6+120;N=Math.ceil(L/GAP)+1;mid=(top+bot)/2;
+  wires=Array.from({length:k},(_,i)=>({y:top+(bot-top)*i/(k-1),d:new Float32Array(N),v:new Float32Array(N)}));
+  stops=names.map((n,i)=>({x:i===5?L:pitch*(i+.75),w:lanes[i],n}));cuts=[];goal=null;
+  if(was)me.x*=L/was;if(here>=0&&!keys.size)me.x=stops[here].x;
+  if(!traffic.length)traffic=Array.from({length:12},()=>({w:Math.random()*4|0,x:Math.random()*L,v:50+Math.random()*70}));
+  cam=want()};
+const pad=()=>Math.max(W*.04,20)+12;
+const want=()=>clamp(me.x-W*(me.face>0?.36:.64),-pad(),Math.max(-pad(),L-W+pad()));
+const Y=(i,x)=>{const w=wires[i],f=clamp(x/GAP,0,N-1.001),j=f|0,sway=w.d[j]+(w.d[j+1]-w.d[j])*(f-j);
+  let y=mid+(w.y-mid)*ease(x/240)*ease((L-x)/240)+sway;
+  for(const c of cuts)if(c.w===i){const d=Math.abs(x-c.x);if(c.warn>0){if(d<80)y+=Math.sin(clock*85+x*.4)*5*(1-d/80)}else if(d<200)y+=c.open*28*(1-d/200)**3}
+  return y};
+const pluck=(i,x,a)=>{const w=wires[i],c=x/GAP;for(let j=Math.max(1,c-8|0);j<Math.min(N-1,c+8);j++)w.v[j]+=a*Math.exp(-((j-c)**2)/5)};
+const burst=(x,y,k,c)=>{for(let i=0;i<k;i++){const a=Math.random()*6.28,s=50+Math.random()*190;sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,c})}};
+const tell=t=>{$('msg').textContent=t||`${seen.size} of 6 stops, ${retries} ${retries===1?'retry':'retries'}, charged once`};
+const visit=i=>{if(here===i)return;here=i;me.tries=0;seen.add(i);
+  panels.forEach((p,j)=>p.classList.toggle('on',j===i+1));
+  links.forEach((a,j)=>{a.classList.toggle('seen',seen.has(j));j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+  if(on){pluck(me.w,me.x,220);burst(stops[i].x,Y(me.w,me.x),8,INK)}
+  tell(seen.size===6?`All 6 stops, ${retries} ${retries===1?'retry':'retries'}, still charged once`:'')};
+const hop=d=>{const to=me.w+d;if(me.wait>0||me.hop<1||to<0||to>=wires.length)return;pluck(me.w,me.x,-150);me.from=me.w;me.w=to;me.hop=0};
+const crash=()=>{burst(me.x,Y(me.w,me.x),18,HOT);retries++;me.full=me.wait=Math.min(1.4,.5*1.4**me.tries++);
+  const s=stops[here];me.x=s?s.x:0;me.w=me.from=s?s.w:1;me.v=0;me.hop=1;goal=null;hold=null;
+  tell(`Wire snapped. Retry ${retries} starts from ${s?s.n:'the beginning'}.`)};
+const clear=(x,r)=>x>280&&x<L-280&&stops.every(s=>Math.abs(s.x-x)>r);
+const addCut=()=>{const ahead=me.x+me.face*W*(.3+Math.random()*.4),x=started?ahead:cam+W*(.35+Math.random()*.6),w=started&&Math.random()<.6?me.w:Math.random()*4|0;
+  if(clear(x,90)&&cuts.every(c=>Math.abs(c.x-x)>150||c.w!==w)&&cuts.filter(c=>Math.abs(c.x-x)<200).length<2)cuts.push({w,x,warn:.95,left:2.6,open:0,ov:5})};
+const drive=t=>{
+  if(me.wait>0){me.wait-=t;return}
+  let top=clamp(W*.5,250,540),dir=(keys.has('r')?1:0)-(keys.has('l')?1:0),v=dir*top;
+  if(hold)goal={x:clamp(hold.x+cam,0,L),w:hold.w};
+  if(goal){const dx=goal.x-me.x;if(goal.ride!==undefined)top=goal.top;v=clamp(dx*6,-top,top);
+    if(goal.w!==me.w&&me.hop>=1&&(goal.ride===undefined||Math.abs(dx)<240))hop(Math.sign(goal.w-me.w));
+    if(Math.abs(dx)<4&&goal.w===me.w&&me.hop>=1){me.x=goal.x;v=me.v=0;const i=goal.ride;goal=null;if(i!==undefined)visit(i)}}
+  if(Math.abs(v)>1)me.face=Math.sign(v);
+  me.v+=(v-me.v)*Math.min(1,t*9);const was=me.x;me.x=clamp(me.x+me.v*t,0,L);
+  if(me.hop<1){me.hop+=t/.17;if(me.hop>=1){me.hop=1;pluck(me.w,me.x,190)}}
+  else{const w=wires[me.w],c=me.x/GAP;for(let j=Math.max(1,c-3|0);j<Math.min(N-1,c+4);j++)w.v[j]+=5200*Math.exp(-((j-c)**2)/3)*t;
+    if(!goal||goal.ride===undefined)for(const c of cuts)if(c.w===me.w&&c.warn<=0&&c.left>0&&Math.min(was,me.x)<c.x+26&&Math.max(was,me.x)>c.x-26)return crash()}
+  if(started&&(!goal||goal.ride===undefined)&&me.hop>=1)stops.forEach((s,i)=>{if((i===5||s.w===me.w)&&Math.min(was,me.x)<s.x+14&&Math.max(was,me.x)>s.x-14)visit(i)})};
+const step=t=>{clock+=t;
+  for(const w of wires)for(let r=0;r<4;r++){const h=t/4;for(let j=1;j<N-1;j++)w.v[j]+=((w.d[j-1]+w.d[j+1]-2*w.d[j])*9000-w.d[j]*60-w.v[j]*3.2)*h;for(let j=1;j<N-1;j++)w.d[j]+=w.v[j]*h}
+  if((spawn-=t)<0){spawn=(started?.75:1.8)+Math.random()*.7;if(!goal||goal.ride===undefined)addCut()}
+  for(const c of cuts){if(c.warn>0){if((c.warn-=t)<=0){pluck(c.w,c.x,280);burst(c.x,Y(c.w,c.x),9,INK)}continue}
+    c.left-=t;const up=c.left>0?1:0;c.ov+=((up-c.open)*150-c.ov*11)*t;c.open=Math.max(0,c.open+c.ov*t)}
+  cuts=cuts.filter(c=>c.left>0||c.open>.04);
+  drive(t);
+  for(const p of traffic){p.x+=p.v*t;const c=cuts.find(c=>c.w===p.w&&c.warn<=0&&Math.abs(c.x-p.x)<22);if(c)burst(p.x,Y(p.w,p.x),5,INK);if(c||p.x>L){p.x=0;p.w=Math.random()*4|0}}
+  for(const s of sparks){s.t-=t;s.x+=s.vx*t;s.y+=s.vy*t;s.vy+=300*t}sparks=sparks.filter(s=>s.t>0);
+  cam+=(want()-cam)*Math.min(1,t*5)};
 const disc=(x,y,r)=>{g.beginPath();g.arc(x,y,r,0,7);g.fill()};
-const draw=()=>{g.clearRect(0,0,W,H);g.lineCap='round';
-  for(const w of wires){g.lineWidth=1.6;g.strokeStyle=INK;
-    if(w.cut){const r=Math.max(0,w.open)*16/(x1-x0);seg(w,0,w.cut-r);seg(w,w.cut+r,1)}else seg(w,0,1);
-    g.fillStyle=INK;disc(x0,w.y,4);disc(x1,w.y,5+w.flash*7)}
-  const slot={};
-  for(const p of pays){const w=wires[p.w];
-    if(p.s==='wait'){const i=slot[p.w]=(slot[p.w]||0)+1;g.strokeStyle=HOT;g.lineWidth=3;g.beginPath();g.arc(x0,w.y,5+i*5,-1.57,-1.57+6.28*p.t/p.full);g.stroke();continue}
-    const x=X(p.u),y=Y(w,p.u);
-    if(p.s==='out'){g.fillStyle=p.a?HOT:INK;disc(x,y,7.5)}else{g.fillStyle=BG;disc(x,y,4.5);g.strokeStyle=INK;g.lineWidth=2;g.beginPath();g.arc(x,y,4.5,0,7);g.stroke()}}
-  for(const s of sparks){g.globalAlpha=s.t*2;g.fillStyle=s.c;disc(s.x,s.y,2.6)}g.globalAlpha=1;
-  for(const k in n){const e=$('n'+k),v=String(n[k]);if(e.textContent!==v)e.textContent=v}};
-const loop=t=>{raf=0;if(!on||!vis)return;step(Math.min(.033,(t-last)/1000||.016));last=t;draw();raf=requestAnimationFrame(loop)};
+const draw=()=>{g.clearRect(0,0,W,H);g.save();g.translate(-cam,0);g.lineCap=g.lineJoin='round';g.strokeStyle=INK;
+  const a=Math.max(0,cam-10),b=Math.min(L,cam+W+10);
+  wires.forEach((_,i)=>{const mine=cuts.filter(c=>c.w===i);g.lineWidth=1.8;g.beginPath();let pen=false;
+    for(let x=a;;x=Math.min(b,x+6)){if(mine.some(c=>c.warn<=0&&Math.abs(c.x-x)<34*c.open))pen=false;else{pen?g.lineTo(x,Y(i,x)):g.moveTo(x,Y(i,x));pen=true}if(x>=b)break}g.stroke();
+    for(const c of mine)if(c.warn>0){g.lineWidth=5;g.beginPath();for(let x=c.x-36;x<=c.x+36;x+=6)g.lineTo(x,Y(i,x));g.stroke()}});
+  g.fillStyle=INK;disc(0,mid,7);
+  for(const p of traffic)if(p.x>a&&p.x<b)disc(p.x,Y(p.w,p.x),4.5);
+  const fs=W<640?17:21;g.font=`600 ${fs}px Grotesk,system-ui,sans-serif`;
+  stops.forEach((s,i)=>{if(s.x<a-200||s.x>b+200)return;const y=Y(s.w,s.x),r=W<640?13:17;g.fillStyle=seen.has(i)?INK:BG;disc(s.x,y,r);g.lineWidth=3;g.beginPath();g.arc(s.x,y,r,0,7);g.stroke();
+    g.textAlign=i===5?'right':'center';g.strokeStyle=BG;g.lineWidth=7;const x=i===5?s.x+r:s.x;g.strokeText(s.n,x,y-r-12);g.fillStyle=INK;g.fillText(s.n,x,y-r-12);g.strokeStyle=INK});
+  const k=me.hop,y=k<1?Y(me.from,me.x)*(1-k)+Y(me.w,me.x)*k-16*Math.sin(k*Math.PI):Y(me.w,me.x);
+  if(me.wait>0){g.strokeStyle=HOT;g.lineWidth=4;g.beginPath();g.arc(me.x,y,24,-1.57,-1.57+6.28*me.wait/me.full);g.stroke()}
+  else{const s=clamp(Math.abs(me.v)/2600,0,.28);g.fillStyle=HOT;g.beginPath();g.ellipse(me.x,y,11*(1+s),11*(1-s*.7),0,0,7);g.fill()}
+  for(const s of sparks){g.globalAlpha=Math.min(1,s.t*2);g.fillStyle=s.c;disc(s.x,s.y,3)}g.restore();g.globalAlpha=1};
+const loop=t=>{raf=0;if(!on||!vis)return;step(clamp((t-last)/1000,.001,.033));last=t;draw();raf=requestAnimationFrame(loop)};
 const go=()=>{if(!raf&&on&&vis){last=performance.now();raf=requestAnimationFrame(loop)}};
-const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
-cv.addEventListener('pointerdown',e=>{const p=at(e);let b=null,d=26;for(const w of wires){const k=Math.abs(w.y-p.y);if(k<d){d=k;b=w}}if(b)cut(b,(p.x-x0)/(x1-x0));ptr=p});
-cv.addEventListener('pointermove',e=>{const p=at(e);if(ptr)for(const w of wires)if((ptr.y-w.y)*(p.y-w.y)<=0&&ptr.y!==p.y){const u=(p.x-x0)/(x1-x0);if(u>0&&u<1)e.buttons?cut(w,u):pluck(w,u,Math.sign(p.y-ptr.y)*Math.min(260,60+Math.abs(p.y-ptr.y)*8))}ptr=p});
-cv.addEventListener('pointerleave',()=>ptr=null);
 const label=()=>$('pause').textContent=on?'Pause':'Play';
-$('pause').onclick=()=>{on=!on;label();go()};
-$('cut').onclick=()=>{if(!on){on=true;label();go()}wires.forEach(w=>cut(w,.2+Math.random()*.6))};
+const wake=()=>{started=true;if(!on){on=true;label()}go()};
+const lane=y=>{let b=0;wires.forEach((w,i)=>{if(Math.abs(w.y-y)<Math.abs(wires[b].y-y))b=i});return b};
+const at=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,w:lane(e.clientY-r.top)}};
+cv.addEventListener('pointerdown',e=>{if(e.button)return;hold=at(e);wake();if(e.pointerType==='mouse')cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(hold)hold=at(e)});
+cv.addEventListener('pointerup',()=>{if(hold)goal={x:clamp(hold.x+cam,0,L),w:hold.w};hold=null});
+cv.addEventListener('pointercancel',()=>{hold=goal=null});
+const MAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',a:'l',d:'r',w:'u',s:'d'};
+addEventListener('keydown',e=>{if(e.key==='Escape'){started=false;keys.clear();return}
+  const k=MAP[e.key.length===1?e.key.toLowerCase():e.key];
+  if(!k||!vis||e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea'))return;
+  if(!started&&(k==='u'||k==='d'))return; // until play starts, up and down still scroll the page
+  e.preventDefault();wake();goal=hold=null;if(k==='u')hop(-1);else if(k==='d')hop(1);else keys.add(k)});
+addEventListener('keyup',e=>keys.delete(MAP[e.key.length===1?e.key.toLowerCase():e.key]));
+addEventListener('blur',()=>{keys.clear();hold=null});
+links.forEach((a,i)=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();const s=stops[i];
+  if(still||!on){Object.assign(me,{x:s.x,w:s.w,from:s.w,hop:1,v:0,wait:0});visit(i);cam=want();draw();return}
+  wake();cuts.forEach(c=>{c.warn=0;c.left=0});me.wait=0;hold=null;goal={x:s.x,w:s.w,ride:i,top:Math.max(560,Math.abs(s.x-me.x)/1.1)}}));
+$('pause').onclick=()=>{on=!on;keys.clear();label();go()};
 const tint=()=>{const c=getComputedStyle(cv);INK=c.color;BG=c.backgroundColor;draw()};
-const netMO=new MutationObserver(tint);netMO.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
-const netRO=new ResizeObserver(()=>{size();draw()});netRO.observe(cv);document.fonts&&document.fonts.ready.then(()=>{size();draw()});
-const netIO=new IntersectionObserver(([e])=>{vis=e.isIntersecting;go()});netIO.observe(cv);
-size();for(let i=0;i<260;i++)step(.016);tint();
-if(still){on=false;label()}else{go();setTimeout(()=>{if(on&&wires[1])cut(wires[1],.62)},1500)}
+new MutationObserver(tint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',tint);
+size();tint();
+new ResizeObserver(()=>{const r=cv.getBoundingClientRect();if(r.width!==W||r.height!==H){size();draw()}}).observe(cv);
+document.fonts&&document.fonts.ready.then(()=>{size();draw()});
+const back=$('map'),end=document.querySelector('.end');let heroSeen=true,endSeen=false;const pill=()=>back.classList.toggle('off',heroSeen||endSeen);
+new IntersectionObserver(([e])=>{vis=e.intersectionRatio>.5;heroSeen=e.isIntersecting;if(!vis)keys.clear();pill();go()},{threshold:[0,.5]}).observe(cv);
+new IntersectionObserver(([e])=>{endSeen=e.isIntersecting;pill()}).observe(end);
+if(still){on=false;label()}
 }
 { // Retry timeline
 const $=i=>document.getElementById(i),T=[0,1,3,7,15],G=['0.2 s','0.4 s','0.8 s','1.6 s'],WAIT=['0','0.2','0.6','1.4','3'],still=matchMedia('(prefers-reduced-motion:reduce)');let timers=[];

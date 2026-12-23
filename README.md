@@ -2,7 +2,7 @@
 
 A static one-page site: plain HTML, CSS and JavaScript with no build step. Open `index.html` to run it.
 
-The top of the page is a small simulation of payments retrying over wires you can cut. The Meechan OS section is a browser recreation of that project's shell.
+The top of the page is a small game that doubles as navigation: you ride a payment along wires between stops, and each stop opens a part of the portfolio. A snapped wire sends you back to the last stop to retry. The stop names under the game are ordinary links, so nobody has to play. The Meechan OS section is a browser recreation of that project's shell.
 
 ## Deploy
 
