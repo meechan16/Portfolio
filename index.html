@@ -44,9 +44,9 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
 .stop p+p{margin-top:6px}
 .stage .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:clamp(12px,2svh,20px)}
 .act a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-.go{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600}.go:hover{background:var(--hot);color:#111113}
+.go,.play{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font-weight:600}.go:hover,.play:hover{background:var(--hot);color:#111113}.go.quiet{background:none;border:2px solid var(--ink);color:var(--ink)}
 .stage{transition:opacity .25s}.riding .stage{opacity:0;visibility:hidden}.riding .stage>.on{visibility:hidden}
-.flat .go,.flat .score{display:none}
+.flat .go,.flat .play,.flat .score{display:none}
 .foot{margin:auto calc(-1*max(4vw,20px)) 0;padding:4px max(4vw,20px) 16px;background:var(--bg);border-top:2px solid var(--ink)}
 .route{display:flex;justify-content:space-between;gap:0 20px}
 .route a{display:flex;align-items:center;gap:9px;min-height:44px;text-decoration:none;font-weight:500}
@@ -58,6 +58,26 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
 .score span{display:flex;flex:none;gap:8px}
 .score a,.score button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1.5px solid var(--ink);border-radius:99px;background:var(--bg);font-weight:600;text-decoration:none}
 .score a:hover,.score button:hover{background:var(--ink);color:var(--bg)}
+#games{display:none}
+.playing,.playing body{overflow:hidden}
+.playing .hero{position:fixed;inset:0;z-index:20;height:100dvh;min-height:0;max-height:none}
+.playing .hero>nav,.playing .stage,.playing .foot,.playing #map{display:none}.playing #net{touch-action:none;cursor:crosshair}
+.hero>#games{pointer-events:none}.playing #games{display:block;position:absolute;inset:0;color:#111113;user-select:none;-webkit-user-select:none}
+#games button,#games a,#games .sheet{pointer-events:auto}#games [hidden]{display:none}
+.bar{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.bar dl{display:flex;margin:0;background:#fff;border-radius:16px;padding:7px 4px}.bar dl div{padding:0 13px}.bar dl div+div{border-left:1px solid #dcdcdf}
+.bar dt{font-size:13px;line-height:1.2;color:#5c5c61}.bar dd{margin:0;font-size:20px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
+.bar span{display:flex;gap:8px}.bar button{min-height:44px;padding:0 15px;border:0;border-radius:99px;background:#fff;font-size:15px;font-weight:600}
+#toast{position:absolute;left:50%;top:92px;translate:-50% 0;width:max-content;max-width:min(88vw,460px);padding:9px 18px;border-radius:22px;background:#111113;color:#fff;font-size:16px;line-height:1.35;text-align:center;opacity:0;transition:opacity .2s}#toast.on{opacity:1}
+.sheet{position:absolute;left:max(4vw,20px);bottom:max(4vw,20px);width:min(440px,calc(100vw - 40px));padding:22px 24px 18px;border-radius:22px;background:#fff}
+.sheet small{display:block;font-size:15px;color:#5c5c61;margin-bottom:6px}.sheet h3{font-size:clamp(30px,4vw,42px);margin-bottom:10px}.sheet p{font-size:17px;line-height:1.45}.sheet p+p{margin-top:6px}
+.sheet .act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px;margin-top:14px}
+.go2{min-height:48px;padding:0 24px;border:0;border-radius:99px;background:#111113;color:#fff;font-weight:600}.go2:hover{background:var(--hot);color:#111113}
+#boost{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(30px,env(safe-area-inset-bottom));width:92px;height:92px;border:0;border-radius:50%;background:var(--hot);color:#111113;font-weight:600;touch-action:none;-webkit-touch-callout:none}#boost:active{scale:.94}
+#boost i{display:block;width:48px;height:6px;margin:4px auto 0;border-radius:3px;background:#111113;transform-origin:left}
+#games:has(.sheet:not([hidden])) #boost{display:none}
+#knob{position:fixed;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;border:2px solid #fff;background:rgb(17 17 19/.18)}#knob i{position:absolute;inset:28px;border-radius:50%;background:#fff}
+@media(max-width:640px){#sound{display:none}.bar dl div{padding:0 11px}}
 #map{position:fixed;z-index:5;left:50%;bottom:18px;translate:-50% 0;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:99px;background:#fff;color:#111113;border:1.5px solid #111113;font-weight:600;text-decoration:none;transition:translate .25s,visibility .25s}
 #map::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--hot)}
 #map.off{translate:-50% 90px;visibility:hidden}
@@ -74,19 +94,27 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
   <nav aria-label="Main"><a href="#top"><b>Ansh Varma</b></a><div><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="https://github.com/meechan16">GitHub</a></div></nav>
   <div class="stage" id="stage" aria-live="polite">
     <div class="on"><h1>I build backends that stay correct when things fail.</h1>
-      <p class="lead">Fly around my island. Each building is something I have worked on, and each one gets a parcel, delivered exactly once.</p>
-      <p class="act"><button class="go" type="button">Start flying</button></p></div>
-    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#salesforce">Read about the internship</a></p></div>
-    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#projects">See OpsDesk</a></p></div>
-    <div class="stop"><h2>Payments</h2><p>A payments backend where every retry carries the same key, so a payment that fails halfway is still charged once.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#payments">Try failing a payment</a></p></div>
-    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#meechan-os">Open the shell</a></p></div>
-    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#awards">See all awards</a></p></div>
-    <div class="stop"><h2>Contact</h2><p>Want to talk about backends, payments or a role?</p><p class="act"><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a><button class="go" type="button">Fly on</button></p></div>
+      <p class="lead">Deliver six parcels around my island. Each building is something I have worked on.</p>
+      <p class="act"><button class="play" type="button">Play the game</button><button class="go quiet" type="button">Look around</button></p></div>
+    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p class="act"><button class="go" type="button">Next building</button><a href="#salesforce">Read about the internship</a></p></div>
+    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p class="act"><button class="go" type="button">Next building</button><a href="#projects">See OpsDesk</a></p></div>
+    <div class="stop"><h2>Payments</h2><p>A payments backend where every retry carries the same key, so a payment that fails halfway is still charged once.</p><p class="act"><button class="go" type="button">Next building</button><a href="#payments">Try failing a payment</a></p></div>
+    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p class="act"><button class="go" type="button">Next building</button><a href="#meechan-os">Open the shell</a></p></div>
+    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p class="act"><button class="go" type="button">Next building</button><a href="#awards">See all awards</a></p></div>
+    <div class="stop"><h2>Contact</h2><p>Want to talk about backends, payments or a role?</p><p class="act"><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a><button class="go" type="button">Next building</button></p></div>
   </div>
   <div class="foot">
     <div class="route" id="route" role="navigation" aria-label="Stops"><a href="#salesforce">Salesforce</a><a href="#projects">OpsDesk</a><a href="#payments">Payments</a><a href="#meechan-os">Meechan OS</a><a href="#awards">Awards</a><a href="#contact">Contact</a></div>
     <div class="score"><p id="msg" role="status">Drag the island, or use the arrow keys</p>
     <span><a href="#about">Skip to page</a><button id="pause" type="button">Pause</button></span></div>
+  </div>
+  <div id="games">
+    <div class="bar"><dl><div><dt>Parcels</dt><dd id="hP">0/6</dd></div><div><dt>Coins</dt><dd id="hC">0</dd></div><div><dt>Time</dt><dd id="hT">0:00</dd></div></dl><span><button id="sound" type="button">Sound off</button><button id="exit" type="button">Exit</button></span></div>
+    <p id="toast" role="status"></p>
+    <div id="card" class="sheet" hidden><small id="cardN"></small><h3></h3><p></p><div class="act"><button id="keep" class="go2" type="button">Keep flying</button><a href="#about"></a></div></div>
+    <div id="end" class="sheet" hidden><h3>All six delivered</h3><p id="endText"></p><p id="endBest"></p><div class="act"><button id="again" class="go2" type="button">Play again</button><a href="#salesforce">Experience</a><a href="#projects">Projects</a><a href="https://linkedin.com/in/anshvarma16">Message me</a></div></div>
+    <button id="boost" type="button"><span>Boost</span><i id="fuel"></i></button>
+    <div id="knob" hidden><i></i></div>
   </div>
 </header>
 <a id="map" class="off" href="#top">Back to the island</a>

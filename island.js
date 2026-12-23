@@ -1,8 +1,8 @@
-// The island. A plane flies around it, and each building is a part of the portfolio.
+// The island. Each building is a part of the portfolio. Visitors can look around it building by building, or play the flying game.
 // Everything is modelled here in code. Without WebGL the building names still work as normal links.
 {
 const $ = id => document.getElementById(id), cv = $('net'), hero = document.querySelector('.hero');
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(pointer:coarse)').matches;
 const NAMES = ['Salesforce', 'OpsDesk', 'Payments', 'Meechan OS', 'Awards', 'Contact'], N = NAMES.length, TURN = Math.PI * 2 / N, RING = 6.5;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) }, mod = (a, n) => ((a % n) + n) % n;
 let seed = 7; const rnd = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a + (b - a) * seed / 2147483647 }; // seeded, so the island is always the same
@@ -11,7 +11,7 @@ let R;
 try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }) } catch { hero.classList.add('flat') }
 if (R) {
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 300), island = new THREE.Group(); scene.add(island);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 300), island = new THREE.Group(); scene.add(island);
 const sky = new THREE.HemisphereLight('#dff1ff', '#c9a77f', 2.1), sun = new THREE.DirectionalLight('#fff1d6', 2.6); scene.add(sky, sun);
 sun.position.set(-13, 20, 15); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.002; sun.shadow.normalBias = .14; sun.shadow.radius = 3; Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 4, far: 60 });
 
@@ -126,13 +126,94 @@ const tmp = new THREE.Vector3();
 // Camera: fits the island into the space the text leaves free.
 let spots = { rest: [0, 0, 40], move: [0, 0, 40] };
 const look = k => { const [x, y, d] = moving ? spots.move : spots.rest; sx += (x - sx) * k; sy += (y - sy) * k; dist += (d - dist) * k; cam.position.set(0, dist * .3, dist * .955); cam.lookAt(0, .6, 0); cam.setViewOffset(W, H, -sx, -sy, W, H) };
+
+// The game. You steer the plane freely, fly through each building's ring to deliver its parcel, collect coins and avoid storms.
+// It all happens in the island's own coordinates, so the buildings, ground heights and plots above are reused as they are.
+const G = new THREE.Group(), jet = new THREE.Group(), jetBody = body.clone(), jetProp = jetBody.children[jetBody.children.length - 1]; G.visible = false; island.add(G); jet.add(jetBody); jet.scale.setScalar(.27); jet.rotation.order = 'YZX'; G.add(jet);
+const TALL = [4.7, 4.9, 4.3, 3.6, 3.6, 2.7], drops = plots.map(([x, z]) => new THREE.Vector3(x * 1.32, 2.7, z * 1.32));
+const polar = (a, r, y) => new THREE.Vector3(Math.sin(a) * r, y, Math.cos(a) * r);
+const label3 = text => { const c = document.createElement('canvas'), x = c.getContext('2d'), f = '600 60px Grotesk,system-ui,sans-serif'; x.font = f; c.width = Math.ceil(x.measureText(text).width) + 64; c.height = 96; x.font = f; x.fillStyle = '#111113'; x.beginPath(); x.roundRect(0, 0, c.width, 96, 48); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, 32, 51); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t })); s.scale.set(c.width / 96 * .5, .5, 1); return s };
+const gates = NAMES.map((n, i) => { const g = new THREE.Group(), r = new THREE.Mesh(new THREE.TorusGeometry(1.05, .09, 10, 40), new THREE.MeshBasicMaterial({ color: C.hot })); r.castShadow = false; g.add(r); g.position.copy(drops[i]); G.add(g); return { g, r, tag: null } });
+const coins = []; for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) coins.push(polar((i + .26 + j * .16) * TURN, 8.7 + (i % 2 ? 1.6 : -.4) * Math.sin((j + .5) / 4 * Math.PI), 2.5 + Math.sin((j + .5) / 4 * Math.PI) * (i % 3) * .8)); for (let j = 0; j < 6; j++) coins.push(polar(j * TURN, 2.6, 6)); 
+const far = [[.5, 17, 1.4], [2.4, 19, -.6], [4.4, 17.5, 2.4]].map(([a, r, y], n) => { const k = kit(), o = polar(a * TURN, r, y), s = 2.6; k.cyl(s, s * .95, .5, C.grass, o.x, o.y, o.z, 11).cyl(s * 1.08, s * .98, .3, C.sand, o.x, o.y - .22, o.z, 11).cyl(s * .95, .3, 3.4, C.dirt, o.x, o.y - 1.95, o.z, 11);
+  if (n === 0) k.cyl(.42, .6, 2.6, C.white, o.x, o.y + 1.5, o.z, 10).cyl(.5, .54, .5, C.hot, o.x, o.y + 1.5, o.z, 10).cyl(.4, .4, .5, C.gold, o.x, o.y + 3.05, o.z, 10).cyl(0, .6, .5, C.hot, o.x, o.y + 3.5, o.z, 10); else for (let i = 0; i < 5; i++) (i % 2 ? pine : round)(k, o.x + Math.sin(i * 2.2) * 1.5, o.y + .2, o.z + Math.cos(i * 2.2) * 1.5, 1.2);
+  k.mesh(G); for (let j = 0; j < 2; j++) coins.push(new THREE.Vector3(o.x + (j - .5) * 2.6, o.y + (n ? 2.6 : 4.8), o.z)); return { o, r: s, y: y + .3 } });
+const balloons = [[1.5, 14, 5, C.hot], [3.4, 15, 3.4, '#2b7de0'], [4.8, 16, 6.4, C.gold]].map(([a, r, y, c]) => { const k = kit(), o = polar(a * TURN, r, y); k.add(new THREE.SphereGeometry(1.1, 12, 9), c, 0, 0, 0, 0, 0, 0, [1, 1.15, 1]).cyl(.75, .3, .7, C.white, 0, -1.15, 0, 12).box(.45, .35, .45, C.wood, 0, -2, 0); for (const x of [-.2, .2]) k.box(.03, .7, .03, C.dark, x, -1.6, .2).box(.03, .7, .03, C.dark, x, -1.6, -.2); const m = k.mesh(G); m.position.copy(o); return { m, y } });
+for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = 27 + (i * 7 % 5) * 2.4, k = kit(), s = 1.5 + (i % 3) * .5, o = polar(a, r, -7 + (i * 5 % 7) * 2.3); for (let j = 0; j < 5; j++) k.ico(rnd(.7, 1.15) * s, '#ffffff', o.x + Math.cos(a) * (j - 2) * .9 * s, o.y + rnd(-.1, .3) * s, o.z - Math.sin(a) * (j - 2) * .9 * s, [1, .75, 1]); k.mesh(G, cloud, false) }
+const coinMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(.26, .26, .07, 14), new THREE.MeshLambertMaterial({ color: C.gold, emissive: '#c98500', emissiveIntensity: .45 }), coins.length); coinMesh.frustumCulled = false; G.add(coinMesh);
+const storms = [[.2, 11.6, 2.6, .13], [2.3, 11, 3.6, -.1], [4.1, 11.8, 2.2, .11], [1.2, 4.4, 5.4, .2], [4.6, 7.2, 5, -.16]].map(([a, r, y, w]) => { const k = kit(), b = kit(); for (const [x, u, z, s] of [[0, 0, 0, .62], [.55, -.05, .1, .45], [-.55, -.05, 0, .47], [.1, .25, -.2, .45], [0, -.1, .4, .42]]) k.ico(s, '#4a5270', x, u, z, [1, .8, 1]); b.box(.1, .5, .06, C.gold, .08, -.6, 0, 0, 0, .5).box(.1, .5, .06, C.gold, .1, -.95, 0, 0, 0, -.45).box(.1, .45, .06, C.gold, .05, -1.25, 0, 0, 0, .5); const g = new THREE.Group(); k.mesh(g); const bolt = b.mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true }), false); G.add(g); return { g, bolt, a, r, y, w } });
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(.11, .34, 4), new THREE.MeshBasicMaterial({ color: C.hot })); G.add(arrow);
+const bits = new THREE.InstancedMesh(new THREE.BoxGeometry(.13, .13, .13), new THREE.MeshBasicMaterial({ color: '#fff' }), 90), bit = Array.from({ length: 90 }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), t: 0 })); let bitN = 0; bits.frustumCulled = false; G.add(bits);
+const pop = (o, n, colors, f = 3) => { for (let i = 0; i < n; i++) { const j = bitN++ % 90, b = bit[j]; b.p.copy(o); b.v.set(Math.random() - .5, Math.random() - .3, Math.random() - .5).multiplyScalar(f * 2); b.t = .6 + Math.random() * .7; bits.setColorAt(j, new THREE.Color(colors[i % colors.length])) } bits.instanceColor.needsUpdate = true };
+bits.setColorAt(0, new THREE.Color('#fff'));
+const boxes = NAMES.map(() => { const m = parcel.clone(); m.scale.setScalar(.8); m.visible = false; G.add(m); return m });
+
+const P = new THREE.Vector3(), D = new THREE.Vector3(), camP = new THREE.Vector3(), camL = new THREE.Vector3(), aim = new THREE.Vector3(), goalP = new THREE.Vector3(), hold = { l: 0, r: 0, u: 0, d: 0, b: 0 }, stick = { id: null, x: 0, y: 0, ox: 0, oy: 0 };
+let playing = false, state = 'fly', head = 0, tilt = 0, bank = 0, ix = 0, iy = 0, speed = 0, fuel = 1, time = 0, retries = 0, got = null, done = null, wait = 0, safe = 0, spawnAt = null, card = -1, toastT = 0, blink = false, fovNow = 32;
+const START = { p: polar(-.5 * TURN, 20, 5.2), h: 0 }, facing = o => Math.atan2(o.z, -o.x); // heading that points from o to the middle
+const clockText = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+let audio = null, sound = false; const beep = (f, d = .12, type = 'triangle', to = f) => { if (!sound) return; audio = audio || new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(), n = audio.currentTime; o.type = type; o.frequency.setValueAtTime(f, n); o.frequency.exponentialRampToValueAtTime(to, n + d); g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g).connect(audio.destination); o.start(); o.stop(n + d) };
+const toast = (t, s = 2.4) => { $('toast').textContent = t; $('toast').classList.add('on'); toastT = s };
+const hud = () => { const a = `${done.size}/6`, b = `${got.size}/${coins.length}`, c = clockText(time); if ($('hP').textContent !== a) $('hP').textContent = a; if ($('hC').textContent !== b) $('hC').textContent = b; if ($('hT').textContent !== c) $('hT').textContent = c; $('fuel').style.transform = `scaleX(${fuel.toFixed(2)})` };
+const place3 = (o, h) => { P.copy(o); head = h; tilt = bank = ix = iy = 0; speed = 3 };
+const camGoal = () => { D.set(Math.cos(head) * Math.cos(tilt), Math.sin(tilt), -Math.sin(head) * Math.cos(tilt)); goalP.copy(P).addScaledVector(D, -3); goalP.y += 1.05; const r = Math.hypot(goalP.x, goalP.z); if (r < 10.4) goalP.y = Math.max(goalP.y, ground(goalP.x, goalP.z) + .5); aim.copy(P).addScaledVector(D, 2.6); aim.y += .35 };
+const begin = () => { gates.forEach((q, i) => { if (!q.tag) { q.tag = label3(NAMES[i]); q.tag.position.y = 1.55; q.g.add(q.tag) } q.g.visible = true }); boxes.forEach(b => b.visible = false); got = new Set(); done = new Set(); time = retries = 0; fuel = 1; safe = 1; blink = false; state = 'fly'; spawnAt = START; place3(START.p, facing(START.p)); camGoal(); camP.copy(goalP); camL.copy(aim); $('end').hidden = $('card').hidden = true; drop = null; parcel.visible = false;
+  playing = true; G.visible = true; plane.visible = false; birds.forEach(b => b.g.visible = false); document.documentElement.classList.add('playing'); hero.classList.remove('riding'); if (!on) { on = true; label() } size(); hud(); toast(touch ? 'Drag anywhere to steer. Fly through the orange rings.' : 'Steer with the arrow keys. Fly through the orange rings.', 5); run() };
+const quit = () => { if (!playing) return; playing = false; G.visible = false; plane.visible = true; birds.forEach(b => b.g.visible = true); document.documentElement.classList.remove('playing'); Object.keys(hold).forEach(k => hold[k] = 0); stick.id = null; $('knob').hidden = true; goal = null; v = 0; if (moving) { p = Math.round(p); arrive(mod(p, N)) } cam.fov = fovNow = 32; if (still) { on = false; label() } size(); run() };
+const resume = () => { if (state !== 'card') return; $('card').hidden = true; if (document.activeElement && $('card').contains(document.activeElement)) document.activeElement.blur(); if (done.size === N) { finish(); return } const a = card * TURN, o = polar(a, 9.9, 3.1); let near = null, nd = 1e9; drops.forEach((d, i) => { const x = d.distanceTo(o) + (mod(i - card, N) > N / 2 ? .5 : 0); if (!done.has(i) && x < nd) { nd = x; near = i } });
+  const s = { p: o, h: mod(near - card, N) <= N / 2 ? a : a + Math.PI }; place3(s.p, s.h); state = 'fly'; safe = 1.2; blink = false; spawnAt = s; hold.b = 0 };
+const finish = () => { state = 'end'; let best = 0; try { best = +localStorage.getItem('island-best') || 0; if (!best || time < best) localStorage.setItem('island-best', time.toFixed(1)) } catch { } const fresh = !best || time < best;
+  $('endText').textContent = `${clockText(time)} on the clock, ${got.size} of ${coins.length} coins, ${retries} ${retries === 1 ? 'retry' : 'retries'}. Every parcel arrived exactly once.`; $('endBest').textContent = fresh ? 'That is your best time so far.' : `Your best time is ${clockText(best)}.`; if (got.size < coins.length) $('endBest').textContent += ` Can you find all ${coins.length} coins?`; $('end').hidden = false; $('again').focus({ preventScroll: true }); for (let i = 0; i < 3; i++) pop(polar(i * 2, 4, 6), 30, [C.hot, C.gold, '#2b7de0', '#fff'], 4);[523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, .25), i * 110)) };
+const crash = why => { pop(P, 26, [C.hot, '#fff', '#777f95']); retries++; state = 'down'; wait = 1; toast(`${why} Retry ${retries}, and no parcel was lost.`, 2.6); beep(260, .4, 'sawtooth', 60) };
+const deliver = i => { done.add(i); card = i; state = 'card'; gates[i].g.visible = false; boxes[i].visible = true; boxes[i].userData.t = 0; pop(drops[i], 18, [C.gold, '#fff', C.hot]); beep(660, .2, 'triangle', 990); fuel = 1;
+  const src = panels[i + 1], h = $('card'); h.querySelector('h3').textContent = src.querySelector('h2').textContent; h.querySelector('p').textContent = src.querySelector('p').textContent; const a = h.querySelector('a'), s = src.querySelector('a'); a.href = s.href; a.textContent = s.textContent; $('cardN').textContent = `Parcel ${done.size} of 6 delivered`; $('keep').textContent = done.size === N ? 'Finish' : 'Keep flying'; h.hidden = false; $('toast').classList.remove('on'); $('keep').focus({ preventScroll: true }) };
+
+const flyStep = t => { clock += t; tick.forEach(f => f(clock)); flag.rotation.y = Math.sin(clock * 3) * .25; island.position.y = 0;
+  if (toastT > 0 && (toastT -= t) <= 0) $('toast').classList.remove('on');
+  storms.forEach((s, i) => { const a = s.a * TURN + clock * s.w; s.g.position.copy(polar(a, s.r, s.y + Math.sin(clock + i) * .3)); s.g.rotation.y = a; s.bolt.visible = Math.sin(clock * 5 + i * 2) > .1 });
+  balloons.forEach((b, i) => b.m.position.y = b.y + Math.sin(clock * .6 + i * 2) * .4);
+  const mx = clamp(hold.r - hold.l + stick.x, -1, 1), my = clamp(hold.u - hold.d + stick.y, -1, 1);
+  if (state === 'fly') { time += t; safe = Math.max(0, safe - t); let tx = mx; const r = Math.hypot(P.x, P.z);
+    if (r > 25) { const want = facing(P), d = Math.atan2(Math.sin(want - head), Math.cos(want - head)); if (Math.abs(d) > .5) tx = -Math.sign(d); if (toastT <= 0) toast('Turning back to the island', 1.5) }
+    ix += (tx - ix) * Math.min(1, t * 6); iy += (my - iy) * Math.min(1, t * 6); head -= ix * 2 * t; tilt += (iy * .62 - tilt) * Math.min(1, t * 4); bank += (ix * .85 - bank) * Math.min(1, t * 6);
+    const boost = hold.b && fuel > .02; fuel = clamp(fuel + (boost ? -.42 : .07) * t, 0, 1); speed += ((boost ? 7.2 : 4) - speed) * Math.min(1, t * 3);
+    D.set(Math.cos(head) * Math.cos(tilt), Math.sin(tilt), -Math.sin(head) * Math.cos(tilt)); P.addScaledVector(D, speed * t); P.y = clamp(P.y, -2.5, 10);
+    const q = Math.hypot(P.x, P.z);
+    if (q < 10) { const g = ground(P.x, P.z); if (g - P.y > .2 && !safe) return crash('Bumpy landing.'); if (P.y < g + .4) { P.y += (g + .4 - P.y) * Math.min(1, t * 14); tilt = Math.max(tilt, .12) } }
+    if (!safe) { for (let i = 0; i < N; i++) if (Math.hypot(P.x - plots[i][0], P.z - plots[i][1]) < .95 && P.y < TALL[i]) return crash('That was a building.');
+      for (const s of storms) if (P.distanceTo(s.g.position) < .95) return crash('Struck by a storm.'); for (const b of balloons) if (P.distanceTo(b.m.position) < 1.35) return crash('That was a balloon.'); for (const f of far) if (Math.hypot(P.x - f.o.x, P.z - f.o.z) < f.r && P.y < f.y && P.y > f.y - 3.5) return crash('Bumpy landing.') }
+    coins.forEach((c, i) => { if (!got.has(i) && P.distanceTo(c) < .8) { got.add(i); fuel = Math.min(1, fuel + .15); pop(c, 5, [C.gold], 1.5); beep(880, .1, 'triangle', 1320) } });
+    for (let i = 0; i < N; i++) if (!done.has(i) && P.distanceTo(drops[i]) < 1.3) { deliver(i); break } }
+  else if (state === 'down' && (wait -= t) <= 0) { place3(spawnAt.p, spawnAt.h); safe = 1.8; blink = true; state = 'fly'; camGoal(); camP.copy(goalP); camL.copy(aim) }
+  else if (state === 'card') { ix *= .9; bank *= .94; tilt *= .94 }
+  jet.visible = state !== 'down' && (safe <= 0 || !blink || Math.sin(clock * 26) > -.4); jet.position.copy(P); if (state === 'card') jet.position.y += Math.sin(clock * 2) * .06; jet.rotation.set(bank, head, tilt); jetProp.rotation.x = clock * 34;
+  let near = null, nd = 1e9; gates.forEach((q, i) => { if (done.has(i)) return; q.g.rotation.y = Math.atan2(P.x - drops[i].x, P.z - drops[i].z); q.r.scale.setScalar(1 + Math.sin(clock * 4 + i) * .05); const d = P.distanceTo(drops[i]); if (d < nd) { nd = d; near = drops[i] } });
+  arrow.visible = !!near && state === 'fly' && nd > 2.5; if (arrow.visible) { tmp.copy(near).sub(P).normalize(); arrow.position.copy(P).addScaledVector(tmp, .35); arrow.position.y += .75; arrow.quaternion.setFromUnitVectors(UP, tmp) }
+  coins.forEach((c, i) => { dummy.position.copy(c); dummy.rotation.set(Math.PI / 2, 0, clock * 2.4 + i * .4); dummy.scale.setScalar(got.has(i) ? 0 : 1); dummy.updateMatrix(); coinMesh.setMatrixAt(i, dummy.matrix) }); coinMesh.instanceMatrix.needsUpdate = true;
+  boxes.forEach((b, i) => { if (!b.visible) return; const k = (b.userData.t += t) / 1.7, x = plots[i][0] * 1.32, z = plots[i][1] * 1.32; b.position.set(x, ground(x, z) + .2 + 2.2 * Math.max(0, 1 - k), z); b.children[1].visible = k < 1 });
+  bit.forEach((b, i) => { if (b.t > 0) { b.t -= t; b.v.y -= 5 * t; b.p.addScaledVector(b.v, t) } dummy.position.copy(b.p); dummy.rotation.set(b.t * 8, b.t * 6, 0); dummy.scale.setScalar(clamp(b.t * 2, 0, 1)); dummy.updateMatrix(); bits.setMatrixAt(i, dummy.matrix) }); bits.instanceMatrix.needsUpdate = true;
+  if (state === 'card') { const a = card * TURN; goalP.copy(polar(a + .32, W / H < 1 ? 15.5 : 13.6, 4.6)); aim.copy(polar(a, 6.5, W / H < 1 ? .2 : 1.6)) } else if (state === 'end') { goalP.copy(polar(clock * .12, W / H < 1 ? 34 : 24, 10)); aim.set(0, 0, 0) } else camGoal();
+  const k = 1 - Math.exp(-t * (state === 'fly' ? 6.5 : 2.6)); camP.lerp(goalP, k); camL.lerp(aim, k * 1.15 > 1 ? 1 : k * 1.15); fovNow += ((W / H < 1 ? 72 : 56) + (speed > 5 && state === 'fly' ? 9 : 0) - fovNow) * Math.min(1, t * 4); camPlay(); hud() };
+const UP = new THREE.Vector3(0, 1, 0);
+const camPlay = () => { island.updateMatrixWorld(); cam.fov = fovNow; cam.clearViewOffset(); cam.position.copy(camP).applyMatrix4(island.matrixWorld); tmp.copy(camL).applyMatrix4(island.matrixWorld); cam.lookAt(tmp); cam.updateProjectionMatrix() };
+
+const KEYS = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd', ' ': 'b', Shift: 'b' };
+addEventListener('keydown', e => { if (!playing || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { quit(); return } const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!k || state === 'end') return; if (k === 'b' && e.target.matches && e.target.matches('button,a')) return; e.preventDefault(); if (e.repeat) return; if (state === 'card') { if (k !== 'b') resume(); else return } hold[k] = 1 });
+addEventListener('keyup', e => { const k = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) hold[k] = 0 }); addEventListener('blur', () => Object.keys(hold).forEach(k => hold[k] = 0));
+cv.addEventListener('pointerdown', e => { if (!playing || e.button || stick.id !== null) return; if (state === 'card') resume(); if (state !== 'fly' && state !== 'down') return; Object.assign(stick, { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: 0, y: 0 }); cv.setPointerCapture(e.pointerId); const n = $('knob'); n.hidden = false; n.style.left = e.clientX + 'px'; n.style.top = e.clientY + 'px'; n.firstElementChild.style.translate = '0 0' });
+cv.addEventListener('pointermove', e => { if (e.pointerId !== stick.id) return; let x = (e.clientX - stick.ox) / 52, y = (e.clientY - stick.oy) / 52; const m = Math.max(1, Math.hypot(x, y)); x /= m; y /= m; stick.x = Math.abs(x) < .1 ? 0 : x; stick.y = Math.abs(y) < .12 ? 0 : -y; $('knob').firstElementChild.style.translate = `${x * 40}px ${y * 40}px` });
+const letGo = e => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; $('knob').hidden = true }; cv.addEventListener('pointerup', letGo); cv.addEventListener('pointercancel', letGo);
+$('boost').addEventListener('pointerdown', e => { e.preventDefault(); hold.b = 1; $('boost').setPointerCapture(e.pointerId) }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('boost').addEventListener(n, () => hold.b = 0);
+document.querySelectorAll('.play').forEach(b => b.addEventListener('click', begin)); $('keep').onclick = resume; $('again').onclick = begin; $('exit').onclick = quit; $('sound').onclick = () => { sound = !sound; $('sound').textContent = sound ? 'Sound on' : 'Sound off'; beep(660) };
+$('games').querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (a.hash && a.pathname === location.pathname) quit() }));
+
 const draw = () => R.render(scene, cam);
-const size = () => { const foot = document.querySelector('.foot'); hero.style.setProperty('--foot', foot.offsetHeight + 'px'); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); cam.aspect = W / H;
+const size = () => { const foot = document.querySelector('.foot'); hero.style.setProperty('--foot', foot.offsetHeight + 'px'); const r = cv.getBoundingClientRect(); W = r.width; H = r.height; if (!W) return; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); cam.aspect = W / H; if (playing) { camPlay(); draw(); return }
   const nav = hero.querySelector('nav').getBoundingClientRect().bottom - r.top, text = $('stage').getBoundingClientRect().bottom - r.top, tall = W / H < 1.1, per = 2 * Math.tan(cam.fov * Math.PI / 360) / H; // world units per pixel at distance 1
   const fit = (w, h) => Math.max(24 / (w * per), 14.5 / (h * per)), at = (x0, y0, x1, y1) => [(x0 + x1) / 2 - W / 2, (y0 + y1) / 2 - H / 2, fit(x1 - x0, y1 - y0)];
   spots = { rest: tall ? at(0, text - 14, W, H + 46) : at(W * .43, nav, W * .99, H + 40), move: tall ? at(-20, nav + 30, W + 20, H) : at(W * .1, nav - 10, W * .9, H + 40) }; pose(.001); look(1); draw() };
 
-const loop = t => { raf = 0; if (!on || !vis) return; const d = clamp((t - last) / 1000, .001, .04); last = t; step(d); look(1 - Math.exp(-d * 4)); draw(); raf = requestAnimationFrame(loop) };
+const loop = t => { raf = 0; if (!on || !vis) return; const d = clamp((t - last) / 1000, .001, .04); last = t; if (playing) flyStep(d); else { step(d); look(1 - Math.exp(-d * 4)) } draw(); raf = requestAnimationFrame(loop) };
 const run = () => { if (!raf && on && vis) { last = performance.now(); raf = requestAnimationFrame(loop) } };
 const label = () => $('pause').textContent = on ? 'Pause' : 'Play';
 const wake = () => { if (!on) { on = true; label() } run() };
@@ -140,10 +221,10 @@ const settle = () => { const f = v || face; fly(Math.abs(v) < .25 ? Math.round(p
 
 document.querySelectorAll('.go').forEach(b => b.addEventListener('click', () => next(1)));
 const dirs = { ArrowLeft: -1, ArrowRight: 1, a: -1, d: 1 }, dir = e => dirs[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-addEventListener('keydown', e => { const d = dir(e); if (!d || !vis || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea')) return; e.preventDefault(); if (still) { if (!e.repeat) next(d); return } if (e.repeat) { key = d; return } next(d) }); // a tap flies to the next building, holding keeps flying
+addEventListener('keydown', e => { const d = dir(e); if (playing || !d || !vis || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input,textarea')) return; e.preventDefault(); if (still) { if (!e.repeat) next(d); return } if (e.repeat) { key = d; return } next(d) }); // a tap flies to the next building, holding keeps flying
 addEventListener('keyup', e => { if (dir(e) && key) { key = 0; settle() } });
 addEventListener('blur', () => { if (key) { key = 0; settle() } });
-cv.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, t: performance.now(), v: 0, id: e.pointerId } }); // drag spins the island; vertical swipes still scroll the page
+cv.addEventListener('pointerdown', e => { if (playing || e.button) return; drag = { x: e.clientX, x0: e.clientX, y0: e.clientY, t: performance.now(), v: 0, id: e.pointerId } }); // drag spins the island; vertical swipes still scroll the page
 cv.addEventListener('pointermove', e => { if (!drag || Math.abs(e.clientX - drag.x0) < 8 && !drag.on) return; if (!drag.on) { drag.on = true; cv.setPointerCapture(drag.id); goal = null; if (!still) { setMoving(true); wake() } hero.classList.add('drag') } const now = performance.now(), d = -(e.clientX - drag.x) / Math.min(W, 900) * 2.6; drag.v = d / Math.max(.008, (now - drag.t) / 1000); drag.x = e.clientX; drag.t = now; p += d; v = clamp(drag.v, -3, 3); if (d) face = Math.sign(d); if (still) { pose(.001); draw() } });
 const drop_ = e => { if (!drag) return; const d = drag; drag = null; hero.classList.remove('drag'); if (d.on) { if (performance.now() - d.t > 120) v = 0; settle() } else if (e.type === 'pointerup' && Math.abs(e.clientY - d.y0) < 12) next(e.clientX - cv.getBoundingClientRect().left < W / 2 ? -1 : 1) };
 cv.addEventListener('pointerup', drop_); cv.addEventListener('pointercancel', drop_);
@@ -153,7 +234,7 @@ $('pause').onclick = () => { on = !on; label(); run() };
 // Day or night follows the visitor's light or dark setting.
 const tint = () => { const night = new THREE.Color(getComputedStyle(cv).color).r > .5; stars.visible = night; sky.intensity = night ? 1.35 : 2.1; sky.color.set(night ? '#8fa8ff' : '#dff1ff'); sky.groundColor.set(night ? '#2b2a4a' : '#c9a77f'); sun.color.set(night ? '#b9c8ff' : '#fff1d6'); sun.intensity = night ? 1.1 : 2.6; glow.color.set(night ? '#ffd97a' : C.glass); cloud.emissiveIntensity = night ? .05 : .35; cloud.color.set(night ? '#7f8bb8' : '#fff'); if (W) draw() };
 new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', tint);
-if (matchMedia('(pointer:coarse)').matches) tell('Drag to spin the island');
+if (touch) tell('Drag to spin the island');
 tint(); size(); { const o = new ResizeObserver(size); o.observe(hero); o.observe(document.querySelector('.foot')) } document.fonts && document.fonts.ready.then(size);
 const back = $('map'); let heroSeen = true, endSeen = false; const pill = () => back.classList.toggle('off', heroSeen || endSeen);
 new IntersectionObserver(([e]) => { vis = e.intersectionRatio > .3; heroSeen = e.isIntersecting; pill(); run() }, { threshold: [0, .3] }).observe(cv);
