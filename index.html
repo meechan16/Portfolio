@@ -29,16 +29,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 
 <style>
-.hero{position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
-#net{position:absolute;inset:0;width:100%;height:calc(100% - var(--foot,0px));color:var(--ink);background:var(--bg);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hero{background:linear-gradient(light-dark(#8ecbf7,#0b1030),light-dark(#e9f6ff,#2a2f63));position:relative;height:100svh;min-height:640px;max-height:1100px;overflow:hidden;display:flex;flex-direction:column}
+#net{position:absolute;inset:0;width:100%;height:calc(100% - var(--foot,0px));color:var(--ink);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .hero>:not(canvas){position:relative;pointer-events:none}.hero a,.hero button{pointer-events:auto}
 nav{display:flex;flex-wrap:wrap;justify-content:space-between;padding-block:12px}
 nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}
 nav b{font-weight:600}nav div{display:flex;gap:0 24px}
 .stage{display:grid;margin-top:clamp(4px,2svh,28px)}
 .stage>*{grid-area:1/1;visibility:hidden}.stage>.on{visibility:visible}
-h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.045em;max-width:15ch}@media(min-width:900px){h1{max-width:24ch}}
+h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.045em;max-width:15ch}
 .stop h2{font-size:clamp(38px,min(6vw,9svh),88px)}
+.drag #net{cursor:grabbing}
 .stop p,.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.45;margin-top:clamp(10px,2svh,20px);max-width:50ch}
 .stop p+p{margin-top:6px}
 .stage .act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;margin-top:clamp(12px,2svh,20px)}
@@ -61,7 +62,8 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
 #map::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--hot)}
 #map.off{translate:-50% 90px;visibility:hidden}
 #meechan-os,#awards{scroll-margin-top:32px}
-@media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.route{display:grid;grid-template-columns:repeat(3,auto);font-size:16px;gap:0 12px}.stop p,.lead{font-size:16px}}
+@media(max-width:640px){nav div{gap:0 16px;font-size:16px}nav div a:last-child{display:none}.route{display:grid;grid-template-columns:repeat(3,auto);font-size:16px;gap:0 12px}.drag #net{cursor:grabbing}
+.stop p,.lead{font-size:16px}}
 @media(max-width:640px){.riding .route{visibility:hidden}.score a,.score button{padding:0 14px;font-size:15px}.score p{font-size:15px;min-height:2.6em;align-content:center}}
 @media(max-width:400px){.route{font-size:15px;gap:0 8px}.route a{gap:6px;white-space:nowrap}}
 @media(max-width:350px){.hero{min-height:840px}.route{grid-template-columns:1fr 1fr}}
@@ -72,22 +74,22 @@ h1{font-size:clamp(40px,min(7vw,11svh),108px);line-height:.94;letter-spacing:-.0
   <nav aria-label="Main"><a href="#top"><b>Ansh Varma</b></a><div><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="https://github.com/meechan16">GitHub</a></div></nav>
   <div class="stage" id="stage" aria-live="polite">
     <div class="on"><h1>I build backends that stay correct when things fail.</h1>
-      <p class="lead">You are the orange payment. Ride the wires to see my work, and change wires before one snaps.</p>
-      <p class="act"><button class="go" type="button">Start riding</button></p></div>
-    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#salesforce">Read about the internship</a></p></div>
-    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#projects">See OpsDesk</a></p></div>
-    <div class="stop"><h2>Payments</h2><p>The real system behind these wires. Every retry carries the same key, so a payment that fails halfway is still charged once.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#payments">Try failing a payment</a></p></div>
-    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#meechan-os">Open the shell</a></p></div>
-    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p class="act"><button class="go" type="button">Ride on</button><a href="#awards">See all awards</a></p></div>
-    <div class="stop"><h2>Contact</h2><p>You made it across. Want to talk about backends, payments or a role?</p><p class="act"><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a><button class="go" type="button">Ride again</button></p></div>
+      <p class="lead">Fly around my island. Each building is something I have worked on, and each one gets a parcel, delivered exactly once.</p>
+      <p class="act"><button class="go" type="button">Start flying</button></p></div>
+    <div class="stop"><h2>Salesforce</h2><p>In summer 2026 I built the visibility rules that Lightning App Builder users had asked for most, from UI to persistence.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#salesforce">Read about the internship</a></p></div>
+    <div class="stop"><h2>OpsDesk</h2><p>A command center for travel support teams that ranks tickets by how close the traveller is to check-in. A TBO Voyage Hackathon finalist.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#projects">See OpsDesk</a></p></div>
+    <div class="stop"><h2>Payments</h2><p>A payments backend where every retry carries the same key, so a payment that fails halfway is still charged once.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#payments">Try failing a payment</a></p></div>
+    <div class="stop"><h2>Meechan OS</h2><p>A small 32-bit operating system I wrote from scratch in C and x86 assembly. You can type into its shell.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#meechan-os">Open the shell</a></p></div>
+    <div class="stop"><h2>Awards</h2><p>Top 50 of 83,000 in the Amazon ML Challenge, winner at Samsaya, IIT Mandi, and runner-up at EPOCH 6.</p><p class="act"><button class="go" type="button">Fly on</button><a href="#awards">See all awards</a></p></div>
+    <div class="stop"><h2>Contact</h2><p>Want to talk about backends, payments or a role?</p><p class="act"><a href="https://linkedin.com/in/anshvarma16">Message me on LinkedIn</a><a href="https://github.com/meechan16">GitHub</a><button class="go" type="button">Fly on</button></p></div>
   </div>
   <div class="foot">
     <div class="route" id="route" role="navigation" aria-label="Stops"><a href="#salesforce">Salesforce</a><a href="#projects">OpsDesk</a><a href="#payments">Payments</a><a href="#meechan-os">Meechan OS</a><a href="#awards">Awards</a><a href="#contact">Contact</a></div>
-    <div class="score"><p id="msg" role="status">0 of 6 stops, 0 retries</p>
-    <span><a href="#about">Skip game</a><button id="pause" type="button">Pause</button></span></div>
+    <div class="score"><p id="msg" role="status">Drag the island, or use the arrow keys</p>
+    <span><a href="#about">Skip to page</a><button id="pause" type="button">Pause</button></span></div>
   </div>
 </header>
-<a id="map" class="off" href="#top">Back to the map</a>
+<a id="map" class="off" href="#top">Back to the island</a>
 
 <style>
 .about{padding-block:clamp(64px,10vw,150px)}
@@ -134,11 +136,11 @@ legend{float:left;padding:0;font-weight:600}
 
 <section class="band pay" id="payments"><div class="in">
   <div class="half"><h2>Payment orchestration</h2>
-  <div><p>The real project behind the wires above, which I started designing in December 2025 as Concord. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">Python, FastAPI, PostgreSQL, Redis, Docker</p><p><a href="https://github.com/meechan16/payment-orchestrator">View the code on GitHub</a></p></div></div>
+  <div><p>A payments backend that I started designing in December 2025 as Concord. Its payment APIs are safe to call twice, each payment moves through a state machine, and failed steps retry with exponential backoff.</p><p>Webhooks are delivered at least once, so a merchant who was briefly offline still hears about the payment.</p><p class="stack">Python, FastAPI, PostgreSQL, Redis, Docker</p><p><a href="https://github.com/meechan16/payment-orchestrator">View the code on GitHub</a></p></div></div>
   <fieldset><legend>Fail one payment</legend><div class="pick" id="pick"></div><span>times</span></fieldset>
   <div class="track" id="track" aria-hidden="true"></div>
   <div class="say" aria-live="polite"><strong id="head">Charged once</strong><p id="body">Attempt 4 got through after 1.4 seconds of waiting. Every retry carried the same idempotency key, so it counts as one payment.</p></div>
-  <p class="note">Both demos are simplified models running in your browser. Timings are illustrative.</p>
+  <p class="note">This demo is a simplified model running in your browser. Timings are illustrative.</p>
 </div></section>
 
 <style>
@@ -250,6 +252,6 @@ $('line').addEventListener('submit',e=>{e.preventDefault();const c=$('cmd').valu
 }
 </script>
 <script src="three.min.js" defer></script>
-<script src="game.js" defer></script>
+<script src="island.js" defer></script>
 </body>
 </html>
