@@ -9,7 +9,7 @@ const links = [...$('route').children], NAMES = links.map(a => a.textContent);
 let world;
 try { world = createWorld(cv, NAMES, touch) } catch (e) { hero.classList.add('flat'); console.info('Showing the plain page, because 3D is not available:', e.message) }
 if (world) {
-const { scene, cam, island, ground, plots, polar, kit, S, birds, makePlane, balloon, islet, cloud, stormMat, animate, setNight, setSun, draw, watch, snow, sun, R, N, TURN, clamp, ease, mod } = world;
+const { scene, cam, island, ground, plots, polar, kit, S, birds, makePlane, balloon, islet, cloud, stormMat, animate, setNight, setSun, draw, watch, snow, sun, fx, R, N, TURN, clamp, ease, mod } = world;
 const HOT = '#ff4b14', GOLD = '#ffc531', BLUE = '#2767c4', TALL = [5.2, 5, 4.5, 3.2, 3.2, 3.6, 3.5, 3], phone = () => W / H < 1, tmp = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), dummy = new THREE.Object3D();
 let W = 0, H = 0, clock = 0, last = 0, raf = 0, on = !still, playing = false;
 
@@ -32,7 +32,7 @@ const atHome = a => { const d = phone() ? fit(20.5, 13) : fit(22.5, 14.5), e = .
 const rig = k => { scene.fog.near = Math.max(75, camP.length() + 12); scene.fog.far = scene.fog.near + 185; camP.lerp(goalP, k); camL.lerp(aim, Math.min(1, k * 1.15)); shift.x += (free.x - shift.x) * k; shift.y += (free.y - shift.y) * k; fov += (goalFov - fov) * k; cam.fov = fov; cam.aspect = W / H; cam.setViewOffset(W, H, -shift.x, -shift.y, W, H); cam.position.copy(camP); cam.lookAt(camL) };
 
 // Name tags stand over the buildings, or over the rings during the game.
-const tags = []; const makeTags = () => NAMES.forEach((text, i) => { const c = document.createElement('canvas'), x = c.getContext('2d'), f = '600 60px Grotesk,system-ui,sans-serif'; x.font = f; c.width = Math.ceil(x.measureText(text).width) + 68; c.height = 104; x.font = f; x.fillStyle = '#111113'; x.beginPath(); x.roundRect(0, 0, c.width, 104, 52); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, 34, 55); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (tags[i]) { tags[i].material.map.dispose(); tags[i].material.map = t } else { tags[i] = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, fog: false, transparent: true })); tags[i].renderOrder = 5; scene.add(tags[i]) } tags[i].userData.r = c.width / 104 });
+const tags = []; const makeTags = () => NAMES.forEach((text, i) => { const c = document.createElement('canvas'), x = c.getContext('2d'), f = '600 60px Grotesk,system-ui,sans-serif'; x.font = f; c.width = Math.ceil(x.measureText(text).width) + 68; c.height = 104; x.font = f; x.fillStyle = '#111113'; x.beginPath(); x.roundRect(0, 0, c.width, 104, 52); x.fill(); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.fillText(text, 34, 55); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (tags[i]) { tags[i].material.map.dispose(); tags[i].material.map = t } else { tags[i] = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, fog: false, transparent: true })); tags[i].renderOrder = 5; tags[i].layers.set(1); scene.add(tags[i]) } tags[i].userData.r = c.width / 104 });
 const setTags = () => tags.forEach((s, i) => { const h = playing ? .5 : .62; s.scale.set(h * s.userData.r, h, 1); if (playing) s.position.copy(drops[i]).setY(drops[i].y + 1.55); else s.position.set(plots[i][0], TALL[i] + .75, plots[i][1]); s.visible = playing ? !done.has(i) && state !== 'card' : room < 0 && !painting && rise <= 0 });
 
 // Look-around mode. p is the camera's place around the island, counted in buildings. The page opens between two of them and drifts slowly.
@@ -40,7 +40,7 @@ const tour = { g: new THREE.Group() }, jet = { g: new THREE.Group() }; tour.g.sc
 let p = -.42, v = 0, goal = null, drag = null, painting = false, rise = 0, roll = 0, party = 0, erupt = 0, snowing = false;
 const open = i => { if (playing) quit(); stopPaint(); let d = mod(i - p, N); if (d > N / 2) d -= N; goal = p + d; show(i, `${i + 1} of ${N}`, 'Next building'); address(i); arrange(); if (still) p = goal; wake() };
 const close = () => { hide(); stopPaint(); goal = null; address(-1); arrange(); wake() };
-const step = t => { clock += t; if (goal !== null) { const d = goal - p; v += (clamp(d * 3.2, -3, 3) - v) * Math.min(1, t * 7); p += v * t; if (Math.abs(d) < .002 && Math.abs(v) < .02) { p = goal; v = 0; goal = null } } else if (!drag) { v += ((room < 0 && on ? .035 : 0) - v) * Math.min(1, t * 2.5); p += v * t }
+const step = t => { clock += t; if (goal !== null) { const d = goal - p; v += (clamp(d * 3.2, -3, 3) - v) * Math.min(1, t * 7); p += v * t; if (Math.abs(d) < .002 && Math.abs(v) < .02) { p = goal; v = 0; goal = null } } else if (!drag) { const turn = room < 0 && !painting ? hold.r - hold.l : 0; v += ((turn ? turn * 1.5 : room < 0 && on ? .035 : 0) - v) * Math.min(1, t * (turn ? 6 : 2.5)); p += v * t }
   extras(t); settle(1 - Math.exp(-t * 3.6)) };
 const settle = k => { animate(clock); setSun(p * TURN - .75); painting ? atPlane(p * TURN) : room >= 0 ? atBuilding(p * TURN) : atHome(p * TURN);
   if (painting) { tour.g.position.copy(polar(p * TURN, 17, 8)); tour.g.rotation.set(Math.sin(clock * .8) * .3, p * TURN + .5 + Math.sin(clock * .5) * .7, .1) } else { const q = clock * .32; tour.g.position.copy(polar(q, 10.2 + Math.sin(q * 1.7), 5.6 + Math.sin(q * 2.3) * .7)); tour.g.rotation.set(-.32 - ease(roll) * Math.PI * 4, q, Math.cos(q * 2.3) * .06) }
@@ -79,8 +79,8 @@ let toastOff = 0; const toast = (t, s = 2.4) => { $('toast').textContent = t; $(
 const hud = () => { put('hP', `${done.size}/${N}`); put('hC', `${got.size}/${coins.length}`); put('hT', clockText(time)); $('fuel').style.transform = `scaleX(${fuel.toFixed(2)})` };
 const place = s => { P.copy(s.p); head = s.h; tilt = bank = ix = iy = 0; speed = 3; chase(); rig(1) };
 const chase = () => { D.set(Math.cos(head) * Math.cos(tilt), Math.sin(tilt), -Math.sin(head) * Math.cos(tilt)); goalP.copy(P).addScaledVector(D, -3); goalP.y += 1.05; if (Math.hypot(goalP.x, goalP.z) < 10.4) goalP.y = Math.max(goalP.y, ground(goalP.x, goalP.z) + .5); aim.copy(P).addScaledVector(D, 2.6); aim.y += .35; goalFov = (phone() ? 72 : 56) + (speed > 5 ? 9 : 0) };
-const begin = () => { hide(); stopPaint(); rise = 0; address(-1); playing = true; html.classList.add('playing'); G.visible = true; tour.g.visible = false; birds.forEach(b => b.visible = false); gates.forEach(g => g.visible = true); boxes.forEach(b => b.visible = false); got = new Set(); done = new Set(); time = retries = 0; fuel = 1; safe = 1; blink = false; state = 'fly'; spawnAt = START; $('end').hidden = true; setSun(-.5 * TURN - .75); on = true; label(); measure(); shift.x = shift.y = 0; place(START); fov = goalFov; hud(); toast(touch ? 'Drag anywhere to steer. Fly through the orange rings.' : 'Steer with the arrow keys. Fly through the orange rings.', 5); run() };
-const quit = () => { if (!playing) return; playing = false; state = 'fly'; hide(); G.visible = false; tour.g.visible = true; birds.forEach(b => b.visible = true); html.classList.remove('playing'); $('end').hidden = true; for (const k in hold) hold[k] = 0; stick.id = null; stick.x = stick.y = 0; $('knob').hidden = true; p = done.size ? card : -.42; v = 0; goal = null; if (still) { on = false; label() } arrange(); wake() };
+const begin = () => { if (document.activeElement) document.activeElement.blur(); window.focus(); hide(); stopPaint(); rise = 0; address(-1); playing = true; fx.stats.blur = still ? 0 : .7; html.classList.add('playing'); G.visible = true; tour.g.visible = false; birds.forEach(b => b.visible = false); gates.forEach(g => g.visible = true); boxes.forEach(b => b.visible = false); got = new Set(); done = new Set(); time = retries = 0; fuel = 1; safe = 1; blink = false; state = 'fly'; spawnAt = START; $('end').hidden = true; setSun(-.5 * TURN - .75); on = true; label(); measure(); shift.x = shift.y = 0; place(START); fov = goalFov; hud(); toast(touch ? 'Drag anywhere to steer. Fly through the orange rings.' : 'Steer with WASD or the arrow keys. Fly through the orange rings.', 5); run() };
+const quit = () => { if (!playing) return; playing = false; fx.stats.blur = 0; state = 'fly'; hide(); G.visible = false; tour.g.visible = true; birds.forEach(b => b.visible = true); html.classList.remove('playing'); $('end').hidden = true; for (const k in hold) hold[k] = 0; stick.id = null; stick.x = stick.y = 0; $('knob').hidden = true; p = done.size ? card : -.42; v = 0; goal = null; if (still) { on = false; label() } arrange(); wake() };
 const resume = () => { if (state !== 'card') return; hide(); measure(); if (done.size === N) { finish(); return } const a = card * TURN, o = polar(a, 9.9, 3.1); let near = 0, nd = 1e9; drops.forEach((d, i) => { const x = d.distanceTo(o) + (mod(i - card, N) > N / 2 ? .5 : 0); if (!done.has(i) && x < nd) { nd = x; near = i } });
   spawnAt = { p: o, h: mod(near - card, N) <= N / 2 ? a : a + Math.PI }; shift.x = shift.y = 0; place(spawnAt); state = 'fly'; safe = 1.2; blink = false; hold.b = 0 };
 const finish = () => { state = 'end'; let best = 0; try { best = +localStorage.getItem('island-best') || 0; if (!best || time < best) localStorage.setItem('island-best', time.toFixed(1)) } catch { } const fresh = !best || time < best;
@@ -115,13 +115,18 @@ const flyStep = t => { clock += t; animate(clock); extras(t); toastT -= t;
   rig(1 - Math.exp(-t * (state === 'fly' ? 6.5 : 2.6))); setTags(); hud() };
 
 // Controls.
-const KEYS = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd', ' ': 'b', Shift: 'b' }, keyOf = e => KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
-addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const typing = e.target.matches && e.target.matches('input,#wing'), k = keyOf(e);
+// Keys are matched by their place on the keyboard first, so WASD works on any layout or language.
+const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'b', ShiftLeft: 'b', ShiftRight: 'b' }, LETTERS = { a: 'l', d: 'r', w: 'u', s: 'd', ' ': 'b', Shift: 'b' };
+const keyOf = e => KEYS[e.code] || KEYS[e.key] || LETTERS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+addEventListener('keydown', e => { if (!e.key || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return; const k = keyOf(e), arrow = e.key.startsWith('Arrow'), at = e.target.matches ? e.target : document.body;
   if (e.key === 'Escape') { if (!playing) { if (room >= 0 || painting) close() } else state === 'card' ? resume() : quit(); return }
-  if (typing || !k) return;
-  if (!playing) { if ((k === 'l' || k === 'r') && !e.repeat) { e.preventDefault(); walk(k === 'r' ? 1 : -1) } return }
-  if (state === 'card' || state === 'end' || k === 'b' && e.target.matches('button,a')) return; e.preventDefault(); hold[k] = 1 });
-addEventListener('keyup', e => { const k = keyOf(e); if (k) hold[k] = 0 }); addEventListener('blur', () => { for (const k in hold) hold[k] = 0 });
+  if (!k) return; const flying = playing && (state === 'fly' || state === 'down');
+  if (!flying && at.matches(arrow ? 'input,#wing' : 'input:not([type=radio],[type=checkbox],[type=range])')) return; // typing, not steering
+  if (flying) { if (k === 'b' && at.matches('button,a')) return; e.preventDefault(); hold[k] = 1; return }
+  if (playing || painting || k === 'b') return;
+  if (arrow || room >= 0 || still) { if ((k === 'l' || k === 'r') && !e.repeat) { e.preventDefault(); walk(k === 'r' ? 1 : -1) } else if (k === 'd' && !arrow && room >= 0) close(); else if (k === 'u' && !arrow && room < 0) open(mod(Math.round(p), N)); return }
+  if (k === 'u') { if (!e.repeat) open(mod(Math.round(p), N)) } else if (k !== 'd') { hold[k] = 1; goal = null; wake() } }); // A and D turn the island, W goes in, S comes back out
+addEventListener('keyup', e => { const k = e.key && keyOf(e); if (k) hold[k] = 0 }); addEventListener('blur', () => { for (const k in hold) hold[k] = 0 });
 const walk = d => open(mod(room >= 0 ? room + d : d > 0 ? Math.ceil(p) : Math.floor(p), N));
 
 cv.addEventListener('pointerdown', e => { if (e.button) return;
