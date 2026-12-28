@@ -5,8 +5,11 @@ A static one-page site: plain HTML, CSS and JavaScript with no build step. Open 
 The whole site is a small 3D game. A floating island has eight buildings, one for each part of the portfolio, and each building's content opens in a panel without leaving the world. Visitors can look around, or fly a plane and deliver a parcel to every building.
 
 - `index.html` holds all the text. Without WebGL it is an ordinary scrolling page.
-- `world.js` models the island, sky, ocean, plants and buildings in code, so there are no model or texture files to load. It lowers its own quality if frames are slow. Add `?graphics=high` to the address to keep everything on.
-- `effects.js` holds the soft shadows, the baked noise for normal and roughness maps, the ocean's mirror, ambient occlusion, volumetric light and motion blur.
+- `world.js` models the island, sky, ocean, plants and buildings in code, so there are no model or texture files to load. It lowers its own quality if frames are slow. Add `?graphics=high` to the address to keep everything on. Add `?stats` to see the graphics card, frames a second and draw calls.
+- `effects.js` holds the soft shadows, the baked noise for normal and roughness maps, the ocean's mirror, volumetric clouds, ambient occlusion, volumetric light and motion blur.
+
+To keep it fast, buildings, plants and rocks are drawn in batches, and anything off screen or hidden behind something else is skipped (see `cells` in `world.js`). WebGL runs on the graphics card whenever the browser's hardware acceleration is on. If it is off, visitors get a simpler picture and a note about the setting.
+
 - `island.js` runs the camera, the panels and the game.
 
 There is more to find: a collectible card for every delivery and three hidden ones, a plane you can paint, and extra commands in the Meechan OS shell that control the island. Cards, the painted plane, the bookshelf and the best time are kept in the visitor's own browser.
