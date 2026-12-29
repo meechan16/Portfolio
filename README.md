@@ -8,7 +8,7 @@ The whole site is a small 3D game. A floating island has eight buildings, one fo
 - `world.js` models the island, sky, ocean, plants and buildings in code, so there are no model or texture files to load. It lowers its own quality if frames are slow. Add `?graphics=high` to the address to keep everything on. Add `?stats` to see the graphics card, frames a second and draw calls.
 - `effects.js` holds the soft shadows, the baked noise for normal and roughness maps, the ocean's mirror, volumetric clouds, ambient occlusion, volumetric light and motion blur.
 
-To keep it fast, buildings, plants and rocks are drawn in batches, and anything off screen or hidden behind something else is skipped (see `cells` in `world.js`). WebGL runs on the graphics card whenever the browser's hardware acceleration is on. If it is off, visitors get a simpler picture and a note about the setting.
+To keep it fast, buildings, plants and rocks are drawn in batches, and anything off screen or hidden behind something else is skipped (see `cells` in `world.js`). WebGL runs on the graphics card whenever the browser's hardware acceleration is on. If it is off, visitors get a simpler picture and a note about the setting. Chrome on Windows picks the graphics card itself and ignores the page's request for the fast one, so visitors on a slow built-in chip see one note about the Windows setting.
 
 - `island.js` runs the camera, the panels and the game.
 
