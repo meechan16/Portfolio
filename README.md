@@ -1,31 +1,29 @@
 # Ansh Varma, portfolio
 
-A static one-page site: plain HTML, CSS and JavaScript with no build step. Open `index.html` to run it.
+A static one-page site: plain HTML, CSS and JavaScript with no build step or libraries. Open `index.html` to run it.
 
-The whole site is a small 3D game. A floating island has eight buildings, one for each part of the portfolio, and each building's content opens in a panel without leaving the world. Visitors can look around, or fly a plane and deliver a parcel to every building.
+- `index.html` holds the text. Without JavaScript it is an ordinary scrolling page.
+- `style.css` holds the look, including a dark version that follows the visitor's system setting.
+- `site.js` runs the interactive parts and draws the pictures in code.
 
-- `index.html` holds all the text. Without WebGL it is an ordinary scrolling page.
-- `world.js` models the island, sky, ocean, plants and buildings in code, so there are no model or texture files to load. It lowers its own quality if frames are slow. Add `?graphics=high` to the address to keep everything on. Add `?stats` to see the graphics card, frames a second and draw calls.
-- `effects.js` holds the soft shadows, the baked noise for normal and roughness maps, the ocean's mirror, volumetric clouds, ambient occlusion, volumetric light and motion blur.
+The sections:
 
-To keep it fast, buildings, plants and rocks are drawn in batches, and anything off screen or hidden behind something else is skipped (see `cells` in `world.js`). WebGL runs on the graphics card whenever the browser's hardware acceleration is on. If it is off, visitors get a simpler picture and a note about the setting. Chrome on Windows picks the graphics card itself and ignores the page's request for the fast one, so visitors on a slow built-in chip see one note about the Windows setting.
+- **The Workbench** is a board of projects to drag and zoom. Positions are the `--x`, `--y`, `--w` and `--r` values on each `<article>`. The picture for each one comes from `ART` in `site.js`.
+- **The Career Reel** shows jobs as film negatives. Rubbing one reveals its picture (`SCENES`). The job text is always visible.
+- **The Stack Shelf** is built from the `BOOKS` list in `site.js`.
+- **The Trophy Room** is a three-walled room in CSS 3D.
+- **Charge Me Twice** is a joke about idempotency keys.
 
-- `island.js` runs the camera, the panels and the game.
-
-There is more to find: a collectible card for every delivery and three hidden ones, a plane you can paint, and extra commands in the Meechan OS shell that control the island. Cards, the painted plane, the bookshelf and the best time are kept in the visitor's own browser.
-
-On a keyboard, WASD or the arrow keys fly the plane. When looking around, A and D turn the island, W opens the building in front and S closes it.
-
-Visitors with reduced motion get a still island and no motion blur. Links such as `/#payments` open that building directly.
+Links such as `/#payments` open that project directly. Visitors with reduced motion get no animation. To change the portrait, replace `ansh.webp` (552 by 720).
 
 ## Deploy
 
 Any static host works. On Vercel or Netlify, import this repo with no build command and the repo root as the output folder.
 
-The previous React version of this site is kept on the `old-react-site` branch.
+Earlier versions: the React site is on the `old-react-site` branch, and the 3D island game is in the history of `main` up to commit `e305dd6`.
 
 ## Credits
 
-3D rendering: [three.js](https://threejs.org), MIT License. `three.min.js` is a bundle of only the parts this site uses.
+The layout idea is inspired by [stympaul.com](https://www.stympaul.com). The code, text and drawings here are original.
 
-Fonts: [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk) and [VT323](https://fonts.google.com/specimen/VT323), both under the SIL Open Font License.
+Fonts, all under the SIL Open Font License: [Instrument Serif](https://fonts.google.com/specimen/Instrument+Serif), [Instrument Sans](https://fonts.google.com/specimen/Instrument+Sans), [Reenie Beanie](https://fonts.google.com/specimen/Reenie+Beanie) and [VT323](https://fonts.google.com/specimen/VT323).
